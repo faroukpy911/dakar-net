@@ -1,1 +1,41 @@
-# dakar-net
+# Dakar.net — موقع تعريفي (GitHub Pages)
+
+موقع ثابت بـ HTML + CSS + JavaScript، بدون Backend ولا قاعدة بيانات.
+
+## هيكل الملفات
+```
+dakar-net/
+├── index.html          الصفحة الوحيدة (تبويبان: الرئيسية + اتصل بنا)
+├── css/style.css       كل التنسيقات (RTL، Responsive، الوضع الليلي)
+├── js/config.js        ⭐ روابط التواصل (المكان الوحيد الذي تعدّله)
+├── js/services.js      نصوص نافذة تفاصيل كل خدمة
+├── js/main.js          التبويبات، الوضع الليلي، النافذة، الحركات
+├── assets/images/      اللوغو وصور الهيرو والخدمات + الأيقونات
+├── .nojekyll
+└── README.md
+```
+
+## ⭐ تعديل روابط التواصل
+افتح `js/config.js` وغيّر القيم فقط (واتساب، تيليغرام، البريد، الهاتف) — فيه تعليقات تشرح الصيغة. كل الأزرار تتحدّث تلقائياً.
+
+## التشغيل محلياً
+الموقع يستعمل ES Modules، لذلك لا يعمل بفتح الملف مباشرة (file://)، شغّل خادماً محلياً:
+```
+cd dakar-net
+python -m http.server 8000
+```
+ثم افتح http://localhost:8000
+
+## النشر على GitHub Pages
+1. أنشئ مستودعاً جديداً على GitHub (مثلاً `dakar-net`).
+2. ارفع محتوى المجلد (index.html في الجذر):
+   ```
+   git init && git add . && git commit -m "Dakar.net"
+   git branch -M main
+   git remote add origin https://github.com/USERNAME/dakar-net.git
+   git push -u origin main
+   ```
+3. من المستودع: Settings ← Pages ← Source: Deploy from a branch ← Branch: `main` / `(root)` ← Save.
+4. بعد دقيقة يظهر الرابط: `https://USERNAME.github.io/dakar-net/`
+
+الخطوط تُحمَّل من Google Fonts (تحتاج إنترنت).
