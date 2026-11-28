@@ -31,7 +31,7 @@
   </script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
 <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
   <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
 <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
@@ -93,6 +93,21 @@
 <symbol id="b-whatsapp" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
 <symbol id="b-telegram" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
 <symbol id="b-gmail" viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
+
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="b-facebook" viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+<symbol id="b-youtube" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+<symbol id="b-tiktok" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+<symbol id="b-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
+<symbol id="s-uc" viewBox="0 0 48 48"><defs><linearGradient id="gUC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#e5970a"/></linearGradient></defs><circle cx="24" cy="24" r="22.5" fill="url(#gUC)" stroke="#9a5d00" stroke-width="1.5"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#8a5200" stroke-opacity=".55" stroke-width="1.6"/><text x="24" y="30" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="17" fill="#5a3200">UC</text></symbol>
+<symbol id="s-gem" viewBox="0 0 48 44"><defs><linearGradient id="gGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be9ff"/><stop offset=".55" stop-color="#2d9bff"/><stop offset="1" stop-color="#1457e6"/></linearGradient></defs><polygon points="12,3 36,3 46,16 24,42 2,16" fill="url(#gGem)" stroke="#bfeaff" stroke-width="1.4" stroke-linejoin="round"/><path d="M2 16H46M12 3L17 16L24 42M36 3L31 16L24 42M17 16L24 3L31 16" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" stroke-linejoin="round"/></symbol>
 </svg>
 
 <a class="skip" href="#main">تخطي إلى المحتوى</a>
@@ -201,7 +216,7 @@
           <span class="card-body"><strong>التسجيلات الإلكترونية</strong><small>مساعدتك في جميع التسجيلات والإجراءات الرقمية</small></span>
         </button>
 
-        <button class="card c-orange r" style="--i:10" type="button" data-service="games" aria-haspopup="dialog">
+        <button class="card c-orange r" style="--i:10" type="button" data-goto="games">
           <span class="card-icon"><svg class="ico"><use href="#i-gamepad-2"/></svg></span>
           <span class="card-body"><strong>شحن الألعاب</strong><small>شحن شدات PUBG و Free Fire جواهر</small></span>
           <span class="card-img"><img src="assets/images/card-games.webp" width="228" height="132" alt="" loading="lazy" decoding="async"></span>
@@ -267,7 +282,126 @@
       </p>
     </div>
   </section>
+
+  <!-- ===================== شحن الألعاب: اختيار اللعبة ===================== -->
+  <section class="view view-game view-games" id="view-games" data-view="games" aria-labelledby="games-title" hidden>
+    <div class="gbg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+    <img class="side side-l" src="assets/images/pubg-char.webp" width="240" height="380" alt="" loading="lazy" decoding="async">
+    <img class="side side-r" src="assets/images/ff-char.webp" width="325" height="340" alt="" loading="lazy" decoding="async">
+
+    <div class="g-wrap">
+      <div class="g-top"><button class="back r" style="--i:0" type="button" data-goto="home"><svg class="ico"><use href="#i-chevron-left"/></svg><span>رجوع</span></button></div>
+
+      <header class="g-title r" style="--i:1">
+        <span class="g-badge"><svg class="ico"><use href="#i-gamepad-2"/></svg></span>
+        <h1 id="games-title">شحن الألعاب</h1>
+        <p>اختر اللعبة التي تريد شحنها</p>
+      </header>
+
+      <div class="pick">
+        <button class="gcard gcard--pubg r" style="--i:2" type="button" data-goto="pubg" aria-label="PUBG Mobile — اختيار اللعبة">
+          <span class="gcard-art"><img src="assets/images/pubg-char.webp" width="240" height="380" alt="" loading="lazy" decoding="async"></span>
+          <span class="gcard-info">
+            <img class="gcard-logo" src="assets/images/pubg-plate.webp" width="175" height="140" alt="PUBG Mobile" loading="lazy" decoding="async">
+            <span class="gbtn"><span>اختيار اللعبة</span><svg class="ico"><use href="#i-chevron-left"/></svg></span>
+          </span>
+        </button>
+
+        <button class="gcard gcard--ff r" style="--i:3" type="button" data-goto="freefire" aria-label="Free Fire — اختيار اللعبة">
+          <span class="gcard-art"><img src="assets/images/ff-char.webp" width="325" height="340" alt="" loading="lazy" decoding="async"></span>
+          <span class="gcard-info">
+            <span class="ff-logo" dir="ltr" aria-hidden="true">FREE F<i>I</i>RE</span>
+            <span class="gbtn"><span>اختيار اللعبة</span><svg class="ico"><use href="#i-chevron-left"/></svg></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== أسعار PUBG Mobile ===================== -->
+  <section class="view view-game view-pubg" id="view-pubg" data-view="pubg" aria-labelledby="pubg-title" hidden>
+    <div class="gbg gbg--pubg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+    <div class="g-wrap">
+      <div class="g-top"><button class="back r" style="--i:0" type="button" data-goto="games"><svg class="ico"><use href="#i-chevron-left"/></svg><span>رجوع</span></button></div>
+
+      <header class="g-title g-title--lg r" style="--i:1">
+        <h1 id="pubg-title">شحن شدات <span>ببجي موبايل</span></h1>
+        <p>اختر الباقة المناسبة لك واستمتع باللعب</p>
+      </header>
+
+      <div class="g-main">
+        <aside class="panel r" style="--i:3" data-panel="pubg">
+          <ul class="checks">
+            <li><svg class="ico"><use href="#i-check"/></svg>شحن فوري وآمن</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>أرخص الأسعار</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>دعم على مدار الساعة</li>
+          </ul>
+          <div class="sel" aria-live="polite"><small>الباقة المختارة</small><strong data-sel>لم تختر باقة بعد</strong></div>
+          <a class="btn-y" href="#" data-start="pubg" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-zap"/></svg><span>ابدأ الشحن الآن</span></a>
+          <p class="hint" data-hint>اضغط على باقة لاختيارها ثم أكمل الطلب عبر واتساب.</p>
+        </aside>
+
+        <div class="packs" role="radiogroup" aria-label="باقات UC" data-game="pubg"></div>
+
+        <div class="g-art r" style="--i:2" aria-hidden="true">
+          <img class="art-main" src="assets/images/pubg-char.webp" width="240" height="380" alt="" loading="lazy" decoding="async">
+          <img class="art-logo" src="assets/images/pubg-plate.webp" width="175" height="140" alt="" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== أسعار Free Fire ===================== -->
+  <section class="view view-game view-ff" id="view-freefire" data-view="freefire" aria-labelledby="ff-title" hidden>
+    <div class="gbg gbg--ff" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+    <div class="g-wrap">
+      <div class="g-top"><button class="back r" style="--i:0" type="button" data-goto="games"><svg class="ico"><use href="#i-chevron-left"/></svg><span>رجوع</span></button></div>
+
+      <div class="ff-hero">
+        <img class="ff-char r" style="--i:2" src="assets/images/ff-char.webp" width="325" height="340" alt="" loading="lazy" decoding="async">
+        <header class="ff-title r" style="--i:1">
+          <h1 id="ff-title"><span class="y">شحن جواهر</span><span class="ff-logo ff-logo--xl" dir="ltr">FREE F<i>I</i>RE</span></h1>
+          <p class="ff-sub"><span></span>بكل سهولة و أمان<span></span></p>
+          <ul class="ff-badges">
+            <li><svg class="ico"><use href="#i-shield-check"/></svg>أمان تام</li>
+            <li><svg class="ico"><use href="#i-zap"/></svg>تسليم فوري</li>
+            <li><svg class="ico"><use href="#i-headphones"/></svg><span dir="ltr">24/7</span> دعم</li>
+          </ul>
+        </header>
+        <img class="ff-chest r" style="--i:2" src="assets/images/ff-chest.webp" width="277" height="330" alt="" loading="lazy" decoding="async">
+      </div>
+
+      <div class="ff-pill r" style="--i:3"><svg class="ico"><use href="#i-flame"/></svg>اختر الباقة المناسبة لك</div>
+
+      <div class="g-main g-main--ff">
+        <aside class="panel r" style="--i:4" data-panel="freefire">
+          <ul class="checks">
+            <li><svg class="ico"><use href="#i-check"/></svg>شحن فوري وآمن</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>أرخص الأسعار</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>دعم على مدار الساعة</li>
+          </ul>
+          <div class="sel" aria-live="polite"><small>الباقة المختارة</small><strong data-sel>لم تختر باقة بعد</strong></div>
+          <a class="btn-y" href="#" data-start="freefire" target="_blank" rel="noopener noreferrer"><svg class="ico"><use href="#i-zap"/></svg><span>ابدأ الشحن الآن</span></a>
+          <p class="hint" data-hint>اضغط على باقة لاختيارها ثم أكمل الطلب عبر واتساب.</p>
+        </aside>
+
+        <div class="packs" role="radiogroup" aria-label="باقات الجواهر" data-game="freefire"></div>
+
+        <div class="booyah r" style="--i:5" aria-hidden="true">
+          <b dir="ltr">BOOYAH!</b>
+          <span>العب أكثر<br>بشحن <em>أسرع</em></span>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<!-- تذييل صفحات شحن الألعاب -->
+<footer class="gfoot" aria-label="تذييل الموقع">
+  <ul class="socials" id="socials" hidden></ul>
+  <p class="gfoot-slogan"><span dir="ltr">Dakar</span> … شريكك في العالم الرقمي</p>
+  <a class="gfoot-pill" href="#home" data-tab="home"><svg class="ico"><use href="#i-globe"/></svg><span dir="ltr">Dakar.net</span></a>
+</footer>
 
 <footer class="foot"><span dir="ltr">© <span id="year">2026</span> Dakar.net — Print • Develop • Protect</span></footer>
 

@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "./config.js";
 import { SERVICES } from "./services.js";
+import { GAMES } from "./games.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -57,9 +58,21 @@ $("#themeBtn").addEventListener("click", () => {
 });
 
 /* ---------------------------------------------------------------
-   3) التبويبات (الرئيسية / اتصل بنا) مع انتقال ناعم
+   3) التنقل بين الصفحات الداخلية (بدون إعادة تحميل) مع انتقال ناعم
+      الصفحات: home • contact • games • pubg • freefire
    --------------------------------------------------------------- */
-const views = { home: $("#view-home"), contact: $("#view-contact") };
+const views = Object.fromEntries($$("[data-view]").map((v) => [v.dataset.view, v]));
+const TITLES = {
+  home: "Dakar.net | طباعة • برمجة • أمن سيبراني • شحن ألعاب",
+  contact: "اتصل بنا | Dakar.net",
+  games: "شحن الألعاب | Dakar.net",
+  pubg: "شحن شدات PUBG Mobile | Dakar.net",
+  freefire: "شحن جواهر Free Fire | Dakar.net",
+};
+const routeFromHash = () => {
+  const h = location.hash.slice(1);
+  return views[h] ? h : "home";
+};
 let current = "home";
 let busy = false;
 
@@ -71,22 +84,25 @@ function replayReveal(view) {
   });
 }
 
+function setActiveTab(name) {
+  const tab = name === "contact" ? "contact" : "home";
+  $$(".tab").forEach((t) => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle("is-active", on);
+    t.setAttribute("aria-selected", String(on));
+  });
+}
+
 function show(name, { push = true } = {}) {
   if (!views[name] || name === current || busy) return;
   const from = views[current];
   const to = views[name];
   busy = true;
 
-  $$(".tab").forEach((t) => {
-    const on = t.dataset.tab === name;
-    t.classList.toggle("is-active", on);
-    t.setAttribute("aria-selected", String(on));
-  });
+  setActiveTab(name);
   document.body.dataset.view = name;
   if (push && location.hash !== "#" + name) history.pushState(null, "", "#" + name);
-  document.title = name === "contact"
-    ? "اتصل بنا | Dakar.net"
-    : "Dakar.net | طباعة • برمجة • أمن سيبراني • شحن ألعاب";
+  document.title = TITLES[name] || TITLES.home;
 
   const finish = () => {
     from.hidden = true;
@@ -94,7 +110,7 @@ function show(name, { push = true } = {}) {
     to.hidden = false;
     to.classList.add("is-active");
     replayReveal(to);
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    window.scrollTo(0, 0);
     current = name;
     busy = false;
   };
@@ -105,27 +121,25 @@ function show(name, { push = true } = {}) {
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab]");
+  const t = e.target.closest("[data-tab], [data-goto]");
   if (!t) return;
   e.preventDefault();
-  show(t.dataset.tab);
+  show(t.dataset.tab || t.dataset.goto);
 });
-window.addEventListener("popstate", () => {
-  show(location.hash === "#contact" ? "contact" : "home", { push: false });
-});
-if (location.hash === "#contact") {
-  views.home.hidden = true; views.home.classList.remove("is-active");
-  views.contact.hidden = false; views.contact.classList.add("is-active");
-  current = "contact";
-  document.body.dataset.view = "contact";
-  $$(".tab").forEach((t) => {
-    const on = t.dataset.tab === "contact";
-    t.classList.toggle("is-active", on);
-    t.setAttribute("aria-selected", String(on));
-  });
-} else {
-  document.body.dataset.view = "home";
-}
+window.addEventListener("popstate", () => show(routeFromHash(), { push: false }));
+
+(function initRoute() {
+  const start = routeFromHash();
+  document.body.dataset.view = start;
+  if (start === "home") return;
+  views.home.hidden = true;
+  views.home.classList.remove("is-active");
+  views[start].hidden = false;
+  views[start].classList.add("is-active");
+  current = start;
+  setActiveTab(start);
+  document.title = TITLES[start];
+})();
 
 /* ---------------------------------------------------------------
    4) نافذة تفاصيل الخدمة (Modal)
@@ -214,5 +228,113 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
     });
   }
 }
+
+/* ---------------------------------------------------------------
+   6) صفحات شحن الألعاب: عرض الباقات، التحديد، وتجهيز طلب واتساب
+      (لا يوجد دفع ولا شحن حقيقي هنا؛ فقط تجهيز رسالة الطلب)
+   --------------------------------------------------------------- */
+const ICON_BOX = { uc: "s-uc", gem: "s-gem" };
+
+function setupGame(id) {
+  const game = GAMES[id];
+  const grid = $(`.packs[data-game="${id}"]`);
+  const panel = $(`[data-panel="${id}"]`);
+  if (!game || !grid || !panel) return;
+  const out = $("[data-sel]", panel);
+  const cta = $("[data-start]", panel);
+  const hint = $("[data-hint]", panel);
+  const view = grid.closest(".view");
+  let selected = null;
+
+  const rows = Math.ceil(game.packs.length / 2);
+  grid.style.setProperty("--rows", rows);
+
+  game.packs.forEach(([qty, price], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pack";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.dataset.index = i;
+    b.style.setProperty("--d", i * 45 + "ms");
+    b.innerHTML =
+      `<svg class="pack-ico ${game.icon}"><use href="#${ICON_BOX[game.icon]}"/></svg>` +
+      `<span class="pack-qty"></span>` +
+      `<span class="pack-price"><b></b> ${game.currency}</span>` +
+      `<svg class="pack-tick ico"><use href="#i-check"/></svg>`;
+    $(".pack-qty", b).textContent = game.unitLabel(qty);
+    $(".pack-price b", b).textContent = price;
+    grid.append(b);
+  });
+
+  function choose(i) {
+    selected = i;
+    $$(".pack", grid).forEach((b, k) => {
+      const on = k === i;
+      b.classList.toggle("is-selected", on);
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on || (i === null && k === 0) ? 0 : -1;
+    });
+    const [qty, price] = game.packs[i];
+    const label = game.unitLabel(qty);
+    out.textContent = `${label} — ${price} ${game.currency}`;
+    panel.classList.add("has-sel");
+    hint.textContent = "سيتم فتح واتساب برسالة جاهزة لإتمام طلبك.";
+    hint.classList.remove("is-warn");
+    const msg = `مرحباً Dakar.net، أريد شحن ${game.name}: باقة ${label} بسعر ${price} ${game.currency}.`;
+    cta.href = withText(contact.whatsapp, msg);
+  }
+
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest(".pack");
+    if (b) choose(+b.dataset.index);
+  });
+  grid.addEventListener("keydown", (e) => {
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const n = game.packs.length;
+    const cur = selected ?? 0;
+    const step = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
+    const next = (cur + step + n) % n;
+    choose(next);
+    $$(".pack", grid)[next].focus();
+  });
+  $$(".pack", grid)[0].tabIndex = 0;
+  $$(".pack", grid).slice(1).forEach((b) => (b.tabIndex = -1));
+
+  cta.addEventListener("click", (e) => {
+    if (selected !== null) return;           // الرابط يعمل بشكل طبيعي
+    e.preventDefault();
+    hint.textContent = "اختر باقة أولاً قبل المتابعة.";
+    hint.classList.add("is-warn");
+    grid.classList.remove("shake");
+    void grid.offsetWidth;
+    grid.classList.add("shake");
+  });
+  view.dataset.ready = "1";
+}
+Object.keys(GAMES).forEach(setupGame);
+
+/* تحميل مسبق لصور الألعاب أثناء خمول المتصفح حتى تظهر فوراً عند فتح الصفحات */
+(function preload() {
+  const go = () => $$(".view-game img[loading=lazy]").forEach((i) => { const im = new Image(); im.src = i.currentSrc || i.src; });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(go);
+})();
+
+/* أيقونات التواصل الاجتماعي في التذييل (تظهر فقط الروابط المكتوبة في config.js) */
+(function socials() {
+  const ul = $("#socials");
+  if (!ul) return;
+  const names = { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", discord: "Discord" };
+  Object.entries(SITE_CONFIG.social || {}).forEach(([k, url]) => {
+    if (!url || !names[k]) return;
+    const li = document.createElement("li");
+    li.innerHTML = `<a target="_blank" rel="noopener noreferrer" aria-label="${names[k]}"><svg class="ico"><use href="#b-${k}"/></svg></a>`;
+    $("a", li).href = url;
+    ul.append(li);
+  });
+  ul.hidden = !ul.children.length;
+})();
 
 $("#year").textContent = new Date().getFullYear();

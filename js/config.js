@@ -30,6 +30,15 @@ export const SITE_CONFIG = {
     phone: "+213667929643",
   },
 
+  // حسابات التواصل الاجتماعي (تظهر أيقوناتها في تذييل صفحات شحن الألعاب).
+  // ضع رابط الصفحة الكامل. اترك "" لإخفاء الأيقونة، ولن تظهر أي أيقونة فارغة.
+  social: {
+    facebook: "",   // مثال: https://www.facebook.com/yourpage
+    youtube: "",    // مثال: https://www.youtube.com/@yourchannel
+    tiktok: "",     // مثال: https://www.tiktok.com/@youraccount
+    discord: "",    // مثال: https://discord.gg/yourinvite
+  },
+
   // الرسالة الجاهزة التي تظهر في واتساب عند الضغط على "اطلب الخدمة" داخل نافذة الخدمة.
   // اتركها فارغة "" إذا لم تكن تريد رسالة جاهزة.
   whatsappMessage: "مرحباً Dakar.net، أريد الاستفسار عن خدمة: ",
