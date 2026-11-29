@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from "./config.js";
 import { SERVICES } from "./services.js";
 import { GAMES } from "./games.js";
+import { initAds, renderAdPage } from "./ads.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -68,10 +69,15 @@ const TITLES = {
   games: "شحن الألعاب | Dakar.net",
   pubg: "شحن شدات PUBG Mobile | Dakar.net",
   freefire: "شحن جواهر Free Fire | Dakar.net",
+  register: "التسجيلات الإلكترونية | Dakar.net",
+  ad: "تفاصيل الإعلان | Dakar.net",
 };
+/* يدعم أيضاً #ad/<id> لصفحة تفاصيل الإعلان */
 const routeFromHash = () => {
-  const h = location.hash.slice(1);
-  return views[h] ? h : "home";
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (_) {}
+  if (h.startsWith("ad/")) return { name: "ad", param: h.slice(3) };
+  return { name: views[h] ? h : "home" };
 };
 let current = "home";
 let busy = false;
@@ -93,15 +99,17 @@ function setActiveTab(name) {
   });
 }
 
-function show(name, { push = true } = {}) {
-  if (!views[name] || name === current || busy) return;
+function show(name, { push = true, hash = name, param } = {}) {
+  if (!views[name]) return;
+  if (name === "ad") renderAdPage(param);
+  if (name === current || busy) return;
   const from = views[current];
   const to = views[name];
   busy = true;
 
   setActiveTab(name);
   document.body.dataset.view = name;
-  if (push && location.hash !== "#" + name) history.pushState(null, "", "#" + name);
+  if (push && location.hash !== "#" + hash) history.pushState(null, "", "#" + hash);
   document.title = TITLES[name] || TITLES.home;
 
   const finish = () => {
@@ -121,16 +129,24 @@ function show(name, { push = true } = {}) {
 }
 
 document.addEventListener("click", (e) => {
+  const ad = e.target.closest("[data-ad]");
+  if (ad) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const id = ad.dataset.ad;
+    return show("ad", { hash: "ad/" + encodeURIComponent(id), param: id });
+  }
   const t = e.target.closest("[data-tab], [data-goto]");
   if (!t) return;
   e.preventDefault();
   show(t.dataset.tab || t.dataset.goto);
 });
-window.addEventListener("popstate", () => show(routeFromHash(), { push: false }));
+window.addEventListener("popstate", () => { const r = routeFromHash(); show(r.name, { push: false, param: r.param }); });
 
 (function initRoute() {
-  const start = routeFromHash();
+  const { name: start, param } = routeFromHash();
   document.body.dataset.view = start;
+  if (start === "ad") renderAdPage(param);
   if (start === "home") return;
   views.home.hidden = true;
   views.home.classList.remove("is-active");
@@ -315,6 +331,7 @@ function setupGame(id) {
   view.dataset.ready = "1";
 }
 Object.keys(GAMES).forEach(setupGame);
+initAds();
 
 /* تحميل مسبق لصور الألعاب أثناء خمول المتصفح حتى تظهر فوراً عند فتح الصفحات */
 (function preload() {

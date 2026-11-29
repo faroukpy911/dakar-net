@@ -39,3 +39,9 @@ python -m http.server 8000
 4. بعد دقيقة يظهر الرابط: `https://USERNAME.github.io/dakar-net/`
 
 الخطوط تُحمَّل من Google Fonts (تحتاج إنترنت).
+
+## منصة الإعلانات (التسجيلات الإلكترونية)
+- كل البيانات في `js/announcements.js`: أضف إعلاناً بنسخ كائن من `ANNOUNCEMENTS` (id, title, category, image, publishedAt, expiresAt, featured, featuredOrder).
+- `featured: true` يضعه في السلايدر؛ الأحدث يظهر أولاً؛ الإعلان المنتهي يظهر بشارة «انتهى التسجيل» (أو يُخفى بـ `hideExpired: true`).
+- الإعلانات الحالية **تجريبية** وعليها شارة «تجريبي» — احذفها واستبدلها ببياناتك (وأزل `demo: true`).
+- لربط صفحة تفاصيل حقيقية لاحقاً ضع `detailsUrl` في الإعلان؛ وإلا تفتح صفحة «قيد التطوير» `#ad/<id>`.
