@@ -409,7 +409,7 @@ function applyLive(d) {
       applyConfig();
     }
     const soc = d.settings.social;
-    if (soc) { SITE_CONFIG.social = { ...SITE_CONFIG.social, ...soc }; LINKS.facebook = SITE_CONFIG.social.facebook || ""; applyConfig(); renderSocials(); }
+    if (soc) { SITE_CONFIG.social = { ...SITE_CONFIG.social, ...Object.fromEntries(Object.entries(soc).filter(([, v]) => v)) }; LINKS.facebook = SITE_CONFIG.social.facebook || ""; applyConfig(); renderSocials(); }
     const seo = d.settings.seo;
     if (seo?.description) $('meta[name="description"]')?.setAttribute("content", seo.description);
     applyServices(d.services);
