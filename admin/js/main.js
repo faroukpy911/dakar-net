@@ -1,5 +1,5 @@
 /* لوحة تحكم Dakar.net — الدخول + التوجيه + الهيكل */
-import { sb, state, $, $$, esc, ico, toast, dbError, openModal, confirmBox, nf, fmtDateTime } from "./core.js";
+import { sb, getRemember, setRemember, state, $, $$, esc, ico, toast, dbError, openModal, confirmBox, nf, fmtDateTime } from "./core.js";
 
 const PAGES = {
   dashboard: { t: "لوحة التحكم", s: "إدارة المحتوى ومتابعة الإحصائيات", i: "home", min: "editor", mod: "./dashboard.js" },
@@ -49,6 +49,8 @@ function showLogin(msg = "") {
   $("#loginErr").textContent = msg;
 }
 
+try { const em = localStorage.getItem("dk_admin_email"); if (em) $("#loginForm").email.value = em; } catch {}
+$("#loginForm").remember.checked = getRemember();
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, btn = $("button[type=submit]", f), err = $("#loginErr");
@@ -57,6 +59,8 @@ $("#loginForm").addEventListener("submit", async (e) => {
   if (!email || !password) { err.textContent = "أدخل البريد وكلمة المرور"; return; }
   btn.disabled = true; btn.textContent = "جارٍ الدخول…";
   try {
+    setRemember(f.remember.checked);
+    try { f.remember.checked ? localStorage.setItem("dk_admin_email", email) : localStorage.removeItem("dk_admin_email"); } catch {}
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
     const admin = await loadAdmin(data.session);

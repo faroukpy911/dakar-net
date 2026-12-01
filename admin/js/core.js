@@ -2,8 +2,22 @@
 import { SUPABASE_URL, SUPABASE_KEY, MEDIA_BUCKET, SUPABASE_ESM } from "../../js/supabase-config.js";
 const { createClient } = await import(SUPABASE_ESM);
 
+// "تذكرني": الجلسة تُحفظ في localStorage (تبقى بعد إغلاق المتصفح) أو sessionStorage (تنتهي بإغلاقه)
+const FLAG = "dk_remember";
+const safe = (fn, d = null) => { try { return fn(); } catch { return d; } };
+export const getRemember = () => safe(() => localStorage.getItem(FLAG) !== "0", true);
+export const setRemember = (v) => safe(() => localStorage.setItem(FLAG, v ? "1" : "0"));
+const authStorage = {
+  getItem: (k) => safe(() => localStorage.getItem(k) ?? sessionStorage.getItem(k)),
+  setItem: (k, v) => safe(() => {
+    const [use, other] = getRemember() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+    use.setItem(k, v); other.removeItem(k);
+  }),
+  removeItem: (k) => safe(() => { localStorage.removeItem(k); sessionStorage.removeItem(k); }),
+};
+
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage },
 });
 export const state = { user: null, admin: null };
 
