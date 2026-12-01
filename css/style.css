@@ -479,6 +479,8 @@ body.modal-open { overflow: hidden; }
 @media (min-width: 3400px) { :root { --k: 2.4; } }
 
 @media (min-width: 1000px) and (min-height: 620px) {
+  .cta { flex-wrap: nowrap; }
+  .cta .btn { flex: 0 1 auto; min-width: 0; gap: 7px; padding: 0 clamp(10px, 1vw, calc(18px * var(--k))); font-size: clamp(13px, 1.2vw, calc(19px * var(--k))); white-space: nowrap; }
   .view-home { height: 100dvh; min-height: 0; overflow: hidden; }
   body[data-view="home"] { overflow: hidden; }
   body[data-view="home"] .foot { display: none; }
