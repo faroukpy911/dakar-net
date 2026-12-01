@@ -2,6 +2,8 @@ import { SITE_CONFIG } from "./config.js";
 import { SERVICES } from "./services.js";
 import { GAMES } from "./games.js";
 import { initAds, renderAdPage } from "./ads.js";
+import { startAnalytics, trackView } from "./analytics.js";
+import { mediaUrl } from "./data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -121,6 +123,7 @@ function show(name, { push = true, hash = name, param } = {}) {
     window.scrollTo(0, 0);
     current = name;
     busy = false;
+    trackView(name, param);
   };
 
   if (reduceMotion) return finish();
@@ -331,7 +334,7 @@ function setupGame(id) {
   view.dataset.ready = "1";
 }
 Object.keys(GAMES).forEach(setupGame);
-initAds();
+initAds().then(applyLive);
 
 /* تحميل مسبق لصور الألعاب أثناء خمول المتصفح حتى تظهر فوراً عند فتح الصفحات */
 (function preload() {
@@ -340,9 +343,10 @@ initAds();
 })();
 
 /* أيقونات التواصل الاجتماعي في التذييل (تظهر فقط الروابط المكتوبة في config.js) */
-(function socials() {
+function renderSocials() {
   const ul = $("#socials");
   if (!ul) return;
+  ul.innerHTML = "";
   const names = { facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", discord: "Discord" };
   Object.entries(SITE_CONFIG.social || {}).forEach(([k, url]) => {
     if (!url || !names[k]) return;
@@ -352,6 +356,62 @@ initAds();
     ul.append(li);
   });
   ul.hidden = !ul.children.length;
-})();
+}
+renderSocials();
 
 $("#year").textContent = new Date().getFullYear();
+
+/* ---------------------------------------------------------------
+   بيانات حيّة من Supabase (الإعدادات + الخدمات). عند أي فشل يبقى الموقع كما هو.
+   --------------------------------------------------------------- */
+function applyServices(rows) {
+  if (!rows?.length) return;
+  const present = new Set(rows.map((r) => r.key));
+  const holder = $(".cards");
+  const cardFor = (k) => (k === "games" || k === "register" ? $(`.cards [data-goto="${k}"]`) : $(`.cards [data-service="${k}"]`));
+  ["mobile", "desktop", "print", "cyber", "games", "register"].forEach((k) => { const c = cardFor(k); if (c && !present.has(k)) c.style.display = "none"; });
+  rows.forEach((r) => {
+    let card = cardFor(r.key);
+    if (!card) {   // خدمة جديدة أضافها المشرف: نستنسخ شكل البطاقة
+      const tpl = $('.cards [data-service="desktop"]');
+      if (!tpl) return;
+      card = tpl.cloneNode(true);
+      card.dataset.service = r.key;
+      card.classList.remove("r");
+      holder.append(card);
+    }
+    card.style.display = "";
+    card.style.order = r.sort_order;
+    if (r.title) $("strong", card).textContent = r.title;
+    if (r.card_text || r.description) $("small", card).textContent = r.card_text || r.description;
+    if (r.image) { const im = $(".card-img img", card); if (im) im.src = mediaUrl(r.image); }
+    if (r.color) card.className = card.className.replace(/\bc-\w+/, "c-" + r.color);
+    const use = $(".card-icon use", card);
+    if (use && r.icon && document.getElementById("i-" + r.icon)) use.setAttribute("href", "#i-" + r.icon);
+    if (SERVICES[r.key] || card.dataset.service) {
+      SERVICES[r.key] = { ...(SERVICES[r.key] || {}), icon: r.icon || SERVICES[r.key]?.icon || "file-text", color: r.color || SERVICES[r.key]?.color || "blue",
+        title: r.title, sub: r.subtitle || "", img: r.image ? mediaUrl(r.image) : SERVICES[r.key]?.img || "", intro: r.description || "", items: r.items || [] };
+    }
+  });
+}
+
+function applyLive(d) {
+  if (d) {
+    const site = d.settings.site;
+    if (site) {
+      ["whatsapp", "telegram", "email", "phone"].forEach((k) => { if (site[k]) contact[k] = site[k]; });
+      LINKS.whatsapp = contact.whatsapp; LINKS.telegram = contact.telegram;
+      LINKS.gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(contact.email);
+      LINKS.email = "mailto:" + contact.email; LINKS.phone = "tel:" + digits(contact.phone);
+      if (site.slogan) brand.slogan = site.slogan;
+      applyConfig();
+    }
+    const soc = d.settings.social;
+    if (soc) { SITE_CONFIG.social = { ...SITE_CONFIG.social, ...soc }; renderSocials(); }
+    const seo = d.settings.seo;
+    if (seo?.description) $('meta[name="description"]')?.setAttribute("content", seo.description);
+    applyServices(d.services);
+  }
+  const r = routeFromHash();
+  startAnalytics(d?.settings, r.name === "home" && current !== "home" ? current : current, r.param);
+}

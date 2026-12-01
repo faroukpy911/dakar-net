@@ -460,7 +460,7 @@
 
       <div class="slider-wrap r" style="--i:2">
         <section class="slider" id="adSlider" aria-roledescription="carousel" aria-label="أهم الإعلانات">
-          <div class="slides" aria-live="off"></div>
+          <div class="slides" aria-live="off"><div class="slides-empty">جارٍ تحميل الإعلانات…</div></div>
           <button class="s-arrow s-prev" type="button" aria-label="الإعلان السابق"><svg class="ico"><use href="#i-chevron-right"/></svg></button>
           <button class="s-arrow s-next" type="button" aria-label="الإعلان التالي"><svg class="ico"><use href="#i-chevron-left"/></svg></button>
           <span class="s-progress" aria-hidden="true"><i></i></span>
@@ -473,7 +473,7 @@
 
       <section class="latest" aria-labelledby="latest-title">
         <h2 class="latest-title r" id="latest-title" style="--i:3"><span class="line"></span><span class="lt-in"><svg class="ico"><use href="#i-megaphone"/></svg>أحدث الإعلانات</span><span class="line"></span></h2>
-        <div class="ads-grid" id="adsGrid"></div>
+        <div class="ads-grid" id="adsGrid"><p class="ads-empty">جارٍ التحميل…</p></div>
       </section>
     </div>
   </section>
@@ -486,7 +486,8 @@
       <div class="soon r" style="--i:1">
         <span class="soon-ico" aria-hidden="true"><svg class="ico"><use href="#i-construction"/></svg></span>
         <h1 id="ad-title">قيد التطوير</h1>
-        <p>صفحة تفاصيل هذا الإعلان قيد التطوير وستتوفر قريباً.</p>
+        <p class="soon-text">صفحة تفاصيل هذا الإعلان قيد التطوير وستتوفر قريباً.</p>
+        <div class="ad-details" id="adDetails" hidden></div>
         <span class="soon-chip" id="adName" hidden></span>
         <div class="soon-cta">
           <button class="btn-y" type="button" data-goto="register"><svg class="ico"><use href="#i-megaphone"/></svg><span>العودة إلى الإعلانات</span></button>

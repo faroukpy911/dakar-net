@@ -38,6 +38,8 @@ export const CATEGORIES = {
   institution:  { label: "إعلان مؤسسة",      icon: "building-2" },
   admin:        { label: "تسجيلات إدارية",   icon: "file-text" },
   registration: { label: "تسجيلات جديدة",    icon: "user-plus" },
+  university:   { label: "تسجيلات جامعية",   icon: "graduation-cap" },
+  other:        { label: "خدمات أخرى",       icon: "megaphone" },
 };
 
 export const ANNOUNCEMENTS = [
@@ -141,9 +143,19 @@ export const ANNOUNCEMENTS = [
 const MS_DAY = 86400000;
 const MONTHS = ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
-/** تحويل "YYYY-MM-DD" إلى تاريخ محلي (بداية اليوم) */
+/* ---- بيانات حيّة من Supabase: تحلّ محل العينات التجريبية عند وجود إعلانات منشورة ---- */
+export const store = { ads: ANNOUNCEMENTS, live: false };
+export function useLiveAds(list) { store.ads = list; store.live = true; }
+/** تحديث تسميات التصنيفات من قاعدة البيانات (الأيقونة تبقى من الجدول أعلاه) */
+export function setCategories(rows) {
+  rows.forEach((r) => { CATEGORIES[r.key] = { label: r.label, icon: CATEGORIES[r.key]?.icon || "megaphone" }; });
+}
+const isIso = (s) => typeof s === "string" && s.includes("T");
+
+/** تحويل "YYYY-MM-DD" (أو ISO) إلى تاريخ محلي (بداية اليوم) */
 export function parseDay(s) {
   if (!s) return null;
+  if (isIso(s)) { const d = new Date(s); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
@@ -151,6 +163,7 @@ const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.g
 
 /** الإعلان منتهٍ إذا مرّ يوم انتهائه (يبقى ظاهراً طوال يوم الانتهاء نفسه) */
 export function isExpired(ad) {
+  if (isIso(ad.expiresAt)) return new Date(ad.expiresAt) <= new Date();
   const e = parseDay(ad.expiresAt);
   return !!e && e < today();
 }
@@ -177,18 +190,19 @@ export function timeAgo(s) {
 
 /** كل الإعلانات مرتبة من الأحدث إلى الأقدم، مع احترام إعداد إخفاء المنتهية */
 export function getLatest() {
-  return ANNOUNCEMENTS
+  const t = (a) => (isIso(a.publishedAt) ? new Date(a.publishedAt) : parseDay(a.publishedAt));
+  return store.ads
     .filter((a) => !(ADS_SETTINGS.hideExpired && isExpired(a)))
-    .sort((a, b) => parseDay(b.publishedAt) - parseDay(a.publishedAt))
+    .sort((a, b) => t(b) - t(a))
     .slice(0, ADS_SETTINGS.latestLimit);
 }
 
 /** إعلانات الـ Slider: المميّزة غير المنتهية، حسب featuredOrder */
 export function getFeatured() {
-  return ANNOUNCEMENTS
+  return store.ads
     .filter((a) => a.featured && !isExpired(a))
     .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
     .slice(0, ADS_SETTINGS.maxSlides);
 }
 
-export const getAd = (id) => ANNOUNCEMENTS.find((a) => a.id === id) || null;
+export const getAd = (id) => store.ads.find((a) => a.id === id) || null;
