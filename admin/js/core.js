@@ -57,6 +57,10 @@ const P = {
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
   alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3zM12 9v4M12 17h.01"/>',
+  cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
   external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 };
 export const ico = (n, c = "") => `<svg class="ico ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -150,6 +154,9 @@ export function dbError(error) {
   const m = error?.message || String(error);
   if (/row-level security|permission denied|42501/i.test(m)) return "ليست لديك صلاحية لهذه العملية";
   if (/Failed to fetch|NetworkError|fetch/i.test(m)) return "تعذّر الاتصال بقاعدة البيانات — تحقق من الإنترنت";
+  if (/dk_products_discount_chk/i.test(m)) return "السعر القديم يجب أن يكون أكبر من السعر الحالي";
+  if (/duplicate key|23505/i.test(m)) return "القيمة مستعملة من قبل (مثلاً: رقم المنتج SKU مكرر)";
+  if (/foreign key|23503/i.test(m)) return "لا يمكن الحذف لأن العنصر مرتبط ببيانات أخرى — استعمل الأرشفة";
   if (/violates check constraint/i.test(m)) return "قيمة غير صالحة (راجع التواريخ والروابط والعنوان)";
   return m;
 }
@@ -171,4 +178,17 @@ export function toCSV(rows) {
   const keys = Object.keys(rows[0]);
   const cell = (v) => { v = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
   return "﻿" + [keys.join(","), ...rows.map((r) => keys.map((k) => cell(r[k])).join(","))].join("\r\n");
+}
+
+/* ضغط الصور في المتصفح قبل الرفع (توفير مساحة Storage المجانية: 1GB) → WebP بحد أقصى 1400px */
+export async function compressImage(file, { max = 1400, quality = 0.82 } = {}) {
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("نوع الصورة غير مدعوم (JPG/PNG/WebP/GIF)");
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((r) => c.toBlob(r, "image/webp", quality));
+  if (!blob) return file;
+  return blob.size < file.size || file.type === "image/gif" ? new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file;
 }

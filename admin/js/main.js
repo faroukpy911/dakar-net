@@ -5,6 +5,8 @@ const PAGES = {
   dashboard: { t: "لوحة التحكم", s: "إدارة المحتوى ومتابعة الإحصائيات", i: "home", min: "editor", mod: "./dashboard.js" },
   ads: { t: "إدارة الإعلانات", s: "إضافة وتعديل ونشر وجدولة الإعلانات", i: "megaphone", min: "editor", mod: "./ads.js", arg: "ad" },
   competitions: { t: "المسابقات والتسجيلات", s: "مسابقات التوظيف والتسجيلات الإلكترونية", i: "trophy", min: "editor", mod: "./ads.js", arg: "competition" },
+  store: { t: "إدارة المتجر", s: "المنتجات والأسعار والمخزون والصور", i: "cart", min: "editor", mod: "./store.js", fn: "products" },
+  storecats: { t: "تصنيفات المتجر", s: "إضافة وترتيب تصنيفات المنتجات", i: "tag", min: "admin", mod: "./store.js", fn: "categories" },
   slider: { t: "Slider الإعلانات", s: "الإعلانات الرئيسية في صفحة التسجيلات", i: "layers", min: "editor", mod: "./manage.js", fn: "slider" },
   services: { t: "إدارة الخدمات", s: "تعديل خدمات الموقع وترتيبها", i: "grid", min: "admin", mod: "./manage.js", fn: "services" },
   media: { t: "مكتبة الملفات", s: "الصور وملفات PDF", i: "image", min: "editor", mod: "./manage.js", fn: "media" },

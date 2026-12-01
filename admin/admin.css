@@ -62,3 +62,13 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 
 .login-card .remember{display:flex;align-items:center;gap:.5rem;flex-direction:row;font-size:.9rem;cursor:pointer;margin:.1rem 0}
 .login-card .remember input{width:auto;accent-color:#3b82f6}
+
+/* المتجر */
+.pgal{display:flex;flex-wrap:wrap;gap:10px}.pgal .pi{position:relative;width:92px}.pgal img{width:92px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:var(--inp)}
+.pgal .pi.main img{outline:2px solid #f5c518}.pgal .pi .pa{display:flex;justify-content:space-between;margin-top:4px}.pgal .pi .pa button{padding:2px 6px;min-width:0}
+.pgal .pi .pm{position:absolute;top:4px;inset-inline-start:4px;background:#f5c518;color:#111;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.pprice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);background:var(--inp)}
+.pprice .now{font-size:22px;font-weight:800;color:#8dffb8}.pprice .old{text-decoration:line-through;color:var(--mut)}.pprice .pct{background:#c8102e;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px}
+.specrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+.b-avail{background:#0f5a35;color:#8dffb8}.b-limited{background:#6b4a00;color:#ffd780}.b-out_of_stock{background:#5a1420;color:#ff9aa8}.b-unavailable{background:#394263;color:#cdd7ff}.b-hidden{background:#2a2f45;color:#9aa3c7}.b-archived{background:#2a2f45;color:#9aa3c7}
+@media(max-width:520px){.specrow{grid-template-columns:1fr 1fr auto}}
