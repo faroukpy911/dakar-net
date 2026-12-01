@@ -33,7 +33,7 @@ export const SITE_CONFIG = {
   // حسابات التواصل الاجتماعي (تظهر أيقوناتها في تذييل صفحات شحن الألعاب).
   // ضع رابط الصفحة الكامل. اترك "" لإخفاء الأيقونة، ولن تظهر أي أيقونة فارغة.
   social: {
-    facebook: "",   // مثال: https://www.facebook.com/yourpage
+    facebook: "https://www.facebook.com/profile.php?id=61596914377885",
     youtube: "",    // مثال: https://www.youtube.com/@yourchannel
     tiktok: "",     // مثال: https://www.tiktok.com/@youraccount
     discord: "",    // مثال: https://discord.gg/yourinvite

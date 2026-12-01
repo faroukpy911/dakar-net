@@ -269,6 +269,9 @@ body.modal-open { overflow: hidden; }
 .btn-tg { background: linear-gradient(180deg, #38b2ff, #1673d6); }
 .btn-tg:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 10px 30px rgba(56, 178, 255, .65); }
 .btn-gm { background: linear-gradient(180deg, #f2554a, #c01f1c); }
+.btn-fb { background: linear-gradient(180deg, #3b82f6, #1858c4); }
+.btn-fb:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 10px 30px rgba(59, 130, 246, .65); }
+.btn[hidden], .ccard[hidden] { display: none; }
 .btn-gm:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 10px 30px rgba(240, 70, 58, .6); }
 .btn-ghost { direction: rtl; background: var(--chip); color: var(--text); box-shadow: 0 0 0 1px var(--card-border) inset; }
 .btn .sm { opacity: .85; }
@@ -419,6 +422,7 @@ body.modal-open { overflow: hidden; }
 .cc-wa { --b1: #25d366; --b2: #128c3e; }
 .cc-tg { --b1: #2aabee; --b2: #1672c9; }
 .cc-gm { --b1: #ea4335; --b2: #b3201a; }
+.cc-fb { --b1: #3b82f6; --b2: #1858c4; }
 .cc-phone { --b1: #2f8bff; --b2: #0b4fd6; }
 .cc-mail { --b1: #8b4df0; --b2: #5a22bd; }
 

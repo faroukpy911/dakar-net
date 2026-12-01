@@ -26,12 +26,14 @@ const LINKS = {
   gmail: "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(contact.email),
   email: "mailto:" + contact.email,
   phone: "tel:" + digits(contact.phone),
+  facebook: (SITE_CONFIG.social || {}).facebook || "",
 };
 
 function applyConfig() {
   $$("[data-link]").forEach((a) => {
     const href = LINKS[a.dataset.link];
     if (href) a.setAttribute("href", href);
+    if (a.dataset.link === "facebook") a.hidden = !href;   // يظهر فقط عند وجود رابط الصفحة
   });
   $$("[data-text]").forEach((el) => {
     const v = contact[el.dataset.text];
@@ -407,7 +409,7 @@ function applyLive(d) {
       applyConfig();
     }
     const soc = d.settings.social;
-    if (soc) { SITE_CONFIG.social = { ...SITE_CONFIG.social, ...soc }; renderSocials(); }
+    if (soc) { SITE_CONFIG.social = { ...SITE_CONFIG.social, ...soc }; LINKS.facebook = SITE_CONFIG.social.facebook || ""; applyConfig(); renderSocials(); }
     const seo = d.settings.seo;
     if (seo?.description) $('meta[name="description"]')?.setAttribute("content", seo.description);
     applyServices(d.services);
