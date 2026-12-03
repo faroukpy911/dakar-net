@@ -22,6 +22,7 @@ export async function products(view, { can }) {
       <div class="grow"><input type="search" id="fSearch" placeholder="بحث بالاسم أو SKU…" aria-label="بحث"></div>
       <select id="fCat" aria-label="التصنيف"><option value="">كل التصنيفات</option>${cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
       <select id="fAv" aria-label="الحالة"><option value="">كل الحالات</option>${Object.entries(AV_LABEL).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      ${can("admin") ? `<button class="btn btn-ghost" id="cfgBtn">${ico("gear")} إعدادات المتجر</button>` : ""}
       <button class="btn btn-y" id="addBtn">${ico("plus")} إضافة منتج</button>
     </div></div>
     <div class="card"><div id="tbl"></div><div class="pager" id="pager"></div></div>`;
@@ -83,6 +84,31 @@ export async function products(view, { can }) {
   $("#fCat").addEventListener("change", (e) => { q.cat = e.target.value; q.page = 0; load(); });
   $("#fAv").addEventListener("change", (e) => { q.av = e.target.value; q.page = 0; load(); });
   $("#addBtn").addEventListener("click", () => openForm(null));
+  $("#cfgBtn")?.addEventListener("click", openSettings);
+
+  /* ---------- إعدادات واجهة المتجر (dk_site_settings.store) ---------- */
+  async function openSettings() {
+    const { data } = await guard(sb.from("dk_site_settings").select("value").eq("key", "store").maybeSingle());
+    const v = data?.value || {}; let banner = v.banner || "";
+    const m = openModal(`<h3>إعدادات واجهة المتجر</h3><form class="form" id="sForm" novalidate>
+      <label>العبارة تحت العنوان<input name="subtitle" maxlength="120" value="${esc(v.subtitle || "")}" placeholder="كل ما تحتاجه من عالم التقنية في مكان واحد"></label>
+      <div class="grid3"><label>ميزة 1<input name="t0" maxlength="40" value="${esc(v.trust?.[0] || "")}" placeholder="توصيل سريع"></label>
+      <label>ميزة 2<input name="t1" maxlength="40" value="${esc(v.trust?.[1] || "")}" placeholder="دعم فني"></label>
+      <label>ميزة 3<input name="t2" maxlength="40" value="${esc(v.trust?.[2] || "")}" placeholder="طلب سهل وآمن"></label></div>
+      <p class="hint">اكتب فقط ما تلتزم به فعلاً (مثلاً لا تكتب «توصيل سريع» إن لم يكن متاحاً). اترك الحقل فارغاً لاستعمال النص الافتراضي.</p>
+      <div class="drop"><img id="bPrev" alt="" ${banner ? `src="${esc(mediaUrl(banner))}"` : "hidden"} style="width:120px;height:60px;object-fit:cover;border-radius:8px"><div class="meta"><b>صورة البانر (اختياري)</b><span class="hint">تظهر في ترويسة المتجر. يُفضّل عرضية بخلفية داكنة.</span><input type="file" id="bFile" accept="image/jpeg,image/png,image/webp"><button type="button" class="btn btn-ghost btn-sm" id="bClear">إزالة الصورة</button></div></div>
+      <div class="actions"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div></form>`);
+    $("#bFile", m.el).addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try { banner = await uploadFile(await compressImage(f, { max: 1800 }), "store", "image"); const im = $("#bPrev", m.el); im.src = mediaUrl(banner); im.hidden = false; } catch (ex) { toast(ex.message, "err"); }
+    });
+    $("#bClear", m.el).addEventListener("click", () => { banner = ""; $("#bPrev", m.el).hidden = true; });
+    $("#sForm", m.el).addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = e.target;
+      const value = { subtitle: f.subtitle.value.trim(), trust: [f.t0.value.trim(), f.t1.value.trim(), f.t2.value.trim()], banner };
+      try { await guard(sb.from("dk_site_settings").upsert({ key: "store", value }, { onConflict: "key" }), "تم حفظ إعدادات المتجر"); m.close(); } catch { /* ظهرت */ }
+    });
+  }
 
   /* ---------- نموذج المنتج ---------- */
   function openForm(p) {

@@ -1,5 +1,5 @@
 /* بيانات الخدمات المعروضة في نافذة التفاصيل (Modal).
-   يمكنك تعديل النصوص هنا بحرية. المفتاح (print, desktop...) يطابق data-service في index.html */
+   يمكنك تعديل النصوص هنا بحرية. المفتاح (print, mobile...) يطابق data-service في index.html */
 
 export const SERVICES = {
   print: {
@@ -15,18 +15,6 @@ export const SERVICES = {
       "Business Cards — بطاقات أعمال",
       "طباعة الوثائق والملفات",
       "أغلفة الكراريس والملصقات",
-    ],
-  },
-  desktop: {
-    icon: "code-xml",
-    color: "purple",
-    title: "برامج سطح المكتب",
-    sub: "Desktop Software",
-    img: "assets/images/card-desktop.webp",
-    intro: "نحوّل احتياجك إلى برنامج يعمل على الحاسوب بواجهة واضحة وأداء موثوق.",
-    items: [
-      "تطوير برامج Desktop",
-      "حلول برمجية مخصصة حسب احتياجك",
     ],
   },
   mobile: {

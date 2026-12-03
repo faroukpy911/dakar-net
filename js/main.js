@@ -3,6 +3,7 @@ import { SERVICES } from "./services.js";
 import { GAMES } from "./games.js";
 import { initAds, renderAdPage } from "./ads.js";
 import { startAnalytics, trackView } from "./analytics.js";
+import { initStore, renderStore, renderProduct } from "./store.js";
 import { mediaUrl } from "./data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -28,6 +29,7 @@ const LINKS = {
   phone: "tel:" + digits(contact.phone),
   facebook: (SITE_CONFIG.social || {}).facebook || "",
 };
+initStore({ whatsapp: () => LINKS.whatsapp });
 
 function applyConfig() {
   $$("[data-link]").forEach((a) => {
@@ -75,12 +77,15 @@ const TITLES = {
   freefire: "شحن جواهر Free Fire | Dakar.net",
   register: "التسجيلات الإلكترونية | Dakar.net",
   ad: "تفاصيل الإعلان | Dakar.net",
+  store: "متجر Dakar.net | حواسيب وقطع وشاشات وملحقات",
+  product: "المنتج | Dakar.net Store",
 };
 /* يدعم أيضاً #ad/<id> لصفحة تفاصيل الإعلان */
 const routeFromHash = () => {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (_) {}
   if (h.startsWith("ad/")) return { name: "ad", param: h.slice(3) };
+  if (h.startsWith("product/")) return { name: "product", param: h.slice(8) };
   return { name: views[h] ? h : "home" };
 };
 let current = "home";
@@ -95,7 +100,7 @@ function replayReveal(view) {
 }
 
 function setActiveTab(name) {
-  const tab = name === "contact" ? "contact" : "home";
+  const tab = name === "contact" ? "contact" : name === "store" || name === "product" ? "store" : "home";
   $$(".tab").forEach((t) => {
     const on = t.dataset.tab === tab;
     t.classList.toggle("is-active", on);
@@ -106,6 +111,8 @@ function setActiveTab(name) {
 function show(name, { push = true, hash = name, param } = {}) {
   if (!views[name]) return;
   if (name === "ad") renderAdPage(param);
+  if (name === "product") renderProduct(param);
+  if (name === "store") renderStore();
   if (name === current || busy) return;
   const from = views[current];
   const to = views[name];
@@ -141,6 +148,13 @@ document.addEventListener("click", (e) => {
     const id = ad.dataset.ad;
     return show("ad", { hash: "ad/" + encodeURIComponent(id), param: id });
   }
+  const pr = e.target.closest("[data-product]");
+  if (pr) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const id = pr.dataset.product;
+    return show("product", { hash: "product/" + encodeURIComponent(id), param: id });
+  }
   const t = e.target.closest("[data-tab], [data-goto]");
   if (!t) return;
   e.preventDefault();
@@ -152,6 +166,8 @@ window.addEventListener("popstate", () => { const r = routeFromHash(); show(r.na
   const { name: start, param } = routeFromHash();
   document.body.dataset.view = start;
   if (start === "ad") renderAdPage(param);
+  if (start === "product") renderProduct(param);
+  if (start === "store") renderStore();
   if (start === "home") return;
   views.home.hidden = true;
   views.home.classList.remove("is-active");
@@ -370,12 +386,12 @@ function applyServices(rows) {
   if (!rows?.length) return;
   const present = new Set(rows.map((r) => r.key));
   const holder = $(".cards");
-  const cardFor = (k) => (k === "games" || k === "register" ? $(`.cards [data-goto="${k}"]`) : $(`.cards [data-service="${k}"]`));
-  ["mobile", "desktop", "print", "cyber", "games", "register"].forEach((k) => { const c = cardFor(k); if (c && !present.has(k)) c.style.display = "none"; });
+  const cardFor = (k) => (k === "games" || k === "register" || k === "store" ? $(`.cards [data-goto="${k}"]`) : $(`.cards [data-service="${k}"]`));
+  ["mobile", "store", "print", "cyber", "games", "register"].forEach((k) => { const c = cardFor(k); if (c && !present.has(k)) c.style.display = "none"; });
   rows.forEach((r) => {
     let card = cardFor(r.key);
     if (!card) {   // خدمة جديدة أضافها المشرف: نستنسخ شكل البطاقة
-      const tpl = $('.cards [data-service="desktop"]');
+      const tpl = $('.cards [data-service="mobile"]');
       if (!tpl) return;
       card = tpl.cloneNode(true);
       card.dataset.service = r.key;
