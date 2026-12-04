@@ -4,6 +4,7 @@ import { GAMES } from "./games.js";
 import { initAds, renderAdPage } from "./ads.js";
 import { startAnalytics, trackView } from "./analytics.js";
 import { initStore, renderStore, renderProduct } from "./store.js";
+import { initDev, renderDev, renderProject } from "./dev.js";
 import { mediaUrl } from "./data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -30,6 +31,7 @@ const LINKS = {
   facebook: (SITE_CONFIG.social || {}).facebook || "",
 };
 initStore({ whatsapp: () => LINKS.whatsapp });
+initDev({ whatsapp: LINKS.whatsapp, telegram: LINKS.telegram, email: contact.email });
 
 function applyConfig() {
   $$("[data-link]").forEach((a) => {
@@ -79,6 +81,8 @@ const TITLES = {
   ad: "تفاصيل الإعلان | Dakar.net",
   store: "متجر Dakar.net | حواسيب وقطع وشاشات وملحقات",
   product: "المنتج | Dakar.net Store",
+  dev: "التصميم والتطوير | Dakar.net — مواقع وتطبيقات وبرامج وتصميم",
+  project: "مشروع | Dakar.net",
 };
 /* يدعم أيضاً #ad/<id> لصفحة تفاصيل الإعلان */
 const routeFromHash = () => {
@@ -86,6 +90,7 @@ const routeFromHash = () => {
   try { h = decodeURIComponent(h); } catch (_) {}
   if (h.startsWith("ad/")) return { name: "ad", param: h.slice(3) };
   if (h.startsWith("product/")) return { name: "product", param: h.slice(8) };
+  if (h.startsWith("project/")) return { name: "project", param: h.slice(8) };
   return { name: views[h] ? h : "home" };
 };
 let current = "home";
@@ -100,7 +105,7 @@ function replayReveal(view) {
 }
 
 function setActiveTab(name) {
-  const tab = name === "contact" ? "contact" : name === "store" || name === "product" ? "store" : "home";
+  const tab = name === "contact" ? "contact" : name === "dev" || name === "project" ? "dev" : name === "store" || name === "product" ? "store" : "home";
   $$(".tab").forEach((t) => {
     const on = t.dataset.tab === tab;
     t.classList.toggle("is-active", on);
@@ -113,6 +118,8 @@ function show(name, { push = true, hash = name, param } = {}) {
   if (name === "ad") renderAdPage(param);
   if (name === "product") renderProduct(param);
   if (name === "store") renderStore();
+  if (name === "dev") renderDev();
+  if (name === "project") renderProject(param);
   if (name === current || busy) return;
   const from = views[current];
   const to = views[name];
@@ -155,6 +162,13 @@ document.addEventListener("click", (e) => {
     const id = pr.dataset.product;
     return show("product", { hash: "product/" + encodeURIComponent(id), param: id });
   }
+  const pj = e.target.closest("[data-project]");
+  if (pj) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const id = pj.dataset.project;
+    return show("project", { hash: "project/" + encodeURIComponent(id), param: id });
+  }
   const t = e.target.closest("[data-tab], [data-goto]");
   if (!t) return;
   e.preventDefault();
@@ -168,6 +182,8 @@ window.addEventListener("popstate", () => { const r = routeFromHash(); show(r.na
   if (start === "ad") renderAdPage(param);
   if (start === "product") renderProduct(param);
   if (start === "store") renderStore();
+  if (start === "dev") renderDev();
+  if (start === "project") renderProject(param);
   if (start === "home") return;
   views.home.hidden = true;
   views.home.classList.remove("is-active");

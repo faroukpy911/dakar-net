@@ -26,6 +26,7 @@
   <link rel="preload" as="image" href="assets/images/hero-art.webp" type="image/webp">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/store.css">
+  <link rel="stylesheet" href="css/dev.css">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"Dakar.net","slogan":"Print • Develop • Protect","description":"طباعة وتصميم، برمجة، أمن سيبراني، شحن ألعاب وتسجيلات إلكترونية."}
@@ -165,6 +166,7 @@
 <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
 <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></symbol>
 <symbol id="i-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
 <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
@@ -190,6 +192,9 @@
       </a>
       <a class="tab" href="#store" data-tab="store" role="tab" aria-selected="false">
         <svg class="ico"><use href="#i-shopping-cart"/></svg><span>المتجر</span>
+      </a>
+      <a class="tab" href="#dev" data-tab="dev" role="tab" aria-selected="false">
+        <svg class="ico"><use href="#i-code-xml"/></svg><span>التصميم والتطوير</span>
       </a>
       <a class="tab" href="#contact" data-tab="contact" role="tab" aria-selected="false">
         <span>اتصل بنا</span><svg class="ico"><use href="#i-send"/></svg>
@@ -308,6 +313,18 @@
   <section class="view view-product" id="view-product" data-view="product" aria-labelledby="pd-title" hidden>
     <div class="st-bg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
     <div class="st-wrap" id="productRoot"></div>
+  </section>
+
+  <!-- ===================== التصميم والتطوير ===================== -->
+  <section class="view view-dev" id="view-dev" data-view="dev" aria-label="التصميم والتطوير" hidden>
+    <div class="st-bg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+    <div class="st-wrap" id="devRoot"><div class="st-loading">جارٍ التحميل…</div></div>
+  </section>
+
+  <!-- ===================== تفاصيل مشروع ===================== -->
+  <section class="view view-dev view-project" id="view-project" data-view="project" aria-label="تفاصيل المشروع" hidden>
+    <div class="st-bg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+    <div class="st-wrap" id="projectRoot"></div>
   </section>
 
   <!-- ===================== اتصل بنا ===================== -->

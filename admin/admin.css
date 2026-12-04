@@ -72,3 +72,5 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .specrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
 .b-avail{background:#0f5a35;color:#8dffb8}.b-limited{background:#6b4a00;color:#ffd780}.b-out_of_stock{background:#5a1420;color:#ff9aa8}.b-unavailable{background:#394263;color:#cdd7ff}.b-hidden{background:#2a2f45;color:#9aa3c7}.b-archived{background:#2a2f45;color:#9aa3c7}
 @media(max-width:520px){.specrow{grid-template-columns:1fr 1fr auto}}
+/* صفحة التصميم والتطوير — شارات الحالة */
+.badge.ok{background:#0f5a35;color:#8dffb8}.badge.off{background:#3a3a4a;color:#bbb}.badge.info{background:#10407a;color:#9bd0ff}.badge.warn{background:#6a4b0a;color:#ffd98a}.badge.bad{background:#6a1a1a;color:#ffb0a8}
