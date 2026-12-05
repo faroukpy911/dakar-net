@@ -8,6 +8,7 @@ const PAGES = {
   slider: { g: "المحتوى", t: "شريط الإعلانات", s: "الإعلانات المعروضة أعلى صفحة التسجيلات", i: "layers", min: "editor", mod: "./manage.js", fn: "slider" },
   orders: { g: "المتجر", t: "الطلبات", s: "طلبات الزبائن: تأكيد وشحن وإلغاء", i: "inbox", min: "editor", mod: "./orders.js" },
   customers: { g: "المتجر", t: "الزبائن", s: "الزبائن والزبون المميز والخصم الخاص", i: "users", min: "editor", mod: "./customers.js" },
+  storestats: { g: "المتجر", t: "إحصائيات المتجر", s: "المبيعات والأكثر مبيعاً والمخزون", i: "chart", min: "editor", mod: "./storestats.js" },
   store: { g: "المتجر", t: "المنتجات", s: "المنتجات والأسعار والمخزون والصور", i: "cart", min: "editor", mod: "./store.js", fn: "products" },
   storecats: { g: "المتجر", t: "التصنيفات", s: "تصنيفات المتجر", i: "tag", min: "admin", mod: "./store.js", fn: "categories" },
   devprojects: { g: "التصميم والتطوير", t: "المشاريع", s: "معرض أعمالنا: إضافة ونشر وإخفاء", i: "briefcase", min: "editor", mod: "./dev.js", fn: "projects" },
