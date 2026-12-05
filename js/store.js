@@ -6,6 +6,7 @@
    ========================================================================== */
 import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-config.js";
 import { mediaUrl, loadSiteData } from "./data.js";
+import { registerProducts } from "./cart.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -79,11 +80,12 @@ function card(p) {
       ${p.short_desc ? `<p class="pc-short">${esc(p.short_desc)}</p>` : ""}
       ${priceHtml(p)}${avPill(p)}
       <div class="pc-actions">
-        ${canBuy(p) ? `<a class="pc-buy" href="${esc(waLink(p))}" target="_blank" rel="noopener noreferrer" data-buy>${ico("shopping-cart")}<span>اطلب عبر واتساب</span></a>` : `<span class="pc-buy is-disabled">${ico("shopping-cart")}<span>غير متوفر</span></span>`}
+        ${canBuy(p) ? `<button class="pc-buy" type="button" data-add="${p.id}">${ico("shopping-cart")}<span>أضف إلى السلة</span></button>` : `<span class="pc-buy is-disabled">${ico("shopping-cart")}<span>غير متوفر</span></span>`}
         <a class="pc-more" href="#product/${p.id}" data-product="${p.id}"><span>التفاصيل</span></a>
       </div>
     </div></article>`;
 }
+const reg = (list) => registerProducts(list.map((p) => ({ id: p.id, name: p.name, price: p.price, sku: p.sku, img: images(p)[0] || "" })));
 const grid = (list) => `<div class="pgrid">${list.map(card).join("")}</div>`;
 const emptyBox = (ic, title, text, extra = "") => `<div class="st-empty">${ico(ic)}<h3>${title}</h3><p>${text}</p>${extra}</div>`;
 const backBtn = (to, txt) => `<button class="back" type="button" data-goto="${to}">${ico("chevron-left")}<span>${txt}</span></button>`;
@@ -101,6 +103,7 @@ export async function renderStore() {
     console.warn("[store]", e.message);
     if (!storeData) { root.innerHTML = emptyBox("box", "تعذّر تحميل المتجر", "تحقق من اتصالك بالإنترنت ثم أعد المحاولة.", '<button class="pc-buy" type="button" data-retry>إعادة المحاولة</button>'); return; }
   }
+  reg(storeData.prods);
   paintStore(root);
 }
 
@@ -167,7 +170,8 @@ export async function renderProduct(id) {
       loadCatalog().catch(() => null), storeSettings(),
     ]);
     p = rows[0]; cfg = s;
-    if (c) { cat = c.cats.find((x) => x.id === p?.category_id); others = c.prods.filter((x) => x.category_id === p?.category_id && x.id !== id).slice(0, 10); }
+    if (p) reg([p]);
+    if (c) { cat = c.cats.find((x) => x.id === p?.category_id); others = c.prods.filter((x) => x.category_id === p?.category_id && x.id !== id).slice(0, 10); reg(c.prods); }
   } catch (e) {
     console.warn("[store]", e.message);
     root.innerHTML = emptyBox("box", "تعذّر تحميل المنتج", "تحقق من اتصالك بالإنترنت ثم أعد المحاولة.", `<button class="pc-buy" type="button" data-retry-product="${esc(id)}">إعادة المحاولة</button>`);
@@ -203,7 +207,7 @@ export async function renderProduct(id) {
         ${p.discount_percent ? `<p class="pd-save" dir="ltr">-${p.discount_percent}% · وفّرت ${dzd(p.old_price - p.price)}</p>` : ""}
         ${avPill(p)}
         ${buyable
-          ? `<a class="pd-cta" href="${esc(waLink(p))}" target="_blank" rel="noopener noreferrer" data-buy>${ico("shopping-cart")}<span>اطلب عبر واتساب</span></a><p class="pd-hint">يُفتح واتساب برسالة جاهزة تتضمن اسم المنتج وسعره.</p>`
+          ? `<button class="pd-cta" type="button" data-add="${p.id}">${ico("shopping-cart")}<span>أضف إلى السلة</span></button><button class="pd-ask pd-now" type="button" data-add="${p.id}" data-open-after>${ico("zap")}<span>اطلب الآن</span></button><a class="pd-wa" href="${esc(waLink(p))}" target="_blank" rel="noopener noreferrer" data-buy>${ico("phone")}<span>اطلب عبر واتساب</span></a>`
           : `<button class="pd-cta is-disabled" type="button" disabled>${ico("shopping-cart")}<span>غير متوفر حالياً</span></button><p class="pd-hint">هذا المنتج غير متوفر الآن. تواصل معنا لمعرفة موعد توفره.</p>`}
         <a class="pd-ask" href="#contact" data-goto="contact">${ico("headphones")}<span>اسأل عن المنتج</span></a>
       </aside>

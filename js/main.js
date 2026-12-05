@@ -4,6 +4,7 @@ import { GAMES } from "./games.js";
 import { initAds, renderAdPage } from "./ads.js";
 import { startAnalytics, trackView } from "./analytics.js";
 import { initStore, renderStore, renderProduct } from "./store.js";
+import { initCart } from "./cart.js";
 import { initDev, renderDev, renderProject } from "./dev.js";
 import { mediaUrl } from "./data.js";
 
@@ -31,6 +32,7 @@ const LINKS = {
   facebook: (SITE_CONFIG.social || {}).facebook || "",
 };
 initStore({ whatsapp: () => LINKS.whatsapp });
+initCart({ whatsapp: () => LINKS.whatsapp });
 initDev({ whatsapp: LINKS.whatsapp, telegram: LINKS.telegram, email: contact.email });
 
 function applyConfig() {
