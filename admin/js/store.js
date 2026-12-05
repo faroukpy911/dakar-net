@@ -1,5 +1,5 @@
 /* إدارة المتجر: المنتجات + التصنيفات (كل شيء من قاعدة البيانات، لا بيانات ثابتة في الكود) */
-import { sb, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, nf, mediaUrl, uploadFile, compressImage, debounce } from "./core.js";
+import { sb, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, nf, mediaUrl, uploadFile, compressImage, debounce, tone } from "./core.js";
 import { MEDIA_BUCKET } from "../../js/supabase-config.js";
 
 export const AV_LABEL = { available: "متوفر", limited: "كمية محدودة", out_of_stock: "نفد المخزون", unavailable: "غير متوفر مؤقتاً", hidden: "مخفي", archived: "مؤرشف" };
@@ -51,11 +51,11 @@ export async function products(view, { can }) {
   const row = (p) => `<tr data-id="${p.id}">
     <td>${mainImg(p) ? `<img class="thumb" loading="lazy" src="${esc(mediaUrl(mainImg(p)))}" alt="">` : '<div class="thumb"></div>'}</td>
     <td><div class="t-title">${esc(p.name)}</div><div class="t-sub" dir="ltr">${esc(p.sku)}${p.brand ? " · " + esc(p.brand) : ""}</div>
-      ${p.is_featured ? '<span class="badge b-slider">مميز</span> ' : ""}${p.is_new ? '<span class="badge b-scheduled">جديد</span>' : ""}</td>
+      ${p.is_featured ? '<span class="badge tn-gold">مميز</span> ' : ""}${p.is_new ? '<span class="badge tn-info">جديد</span>' : ""}</td>
     <td>${esc(catName[p.category_id] || "—")}</td>
     <td><b>${dzd(p.price)}</b>${p.discount_percent ? `<div class="t-sub"><s>${dzd(p.old_price)}</s> · <span dir="ltr">-${p.discount_percent}%</span></div>` : ""}</td>
     <td>${nf(p.quantity)}</td>
-    <td><span class="badge b-${p.availability}">${AV_LABEL[p.availability]}</span></td>
+    <td><span class="badge tn-${tone(p.availability)}">${AV_LABEL[p.availability]}</span></td>
     <td><div class="row-acts">
       <button class="btn btn-ghost btn-sm" data-a="edit" title="تعديل">${ico("edit")}</button>
       ${p.status === "hidden" ? `<button class="btn btn-ghost btn-sm" data-a="show" title="إظهار">إظهار</button>` : p.status !== "archived" ? `<button class="btn btn-ghost btn-sm" data-a="hide" title="إخفاء">إخفاء</button>` : `<button class="btn btn-ghost btn-sm" data-a="unarchive">استرجاع</button>`}
@@ -256,7 +256,7 @@ export async function categories(view, { can }) {
     const cnt = {}; (pr || []).forEach((x) => { cnt[x.category_id] = (cnt[x.category_id] || 0) + 1; });
     $("#tbl").innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>الترتيب</th><th>الاسم</th><th>المجموعة</th><th>الرمز (slug)</th><th>المنتجات</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${list.map((c) => `<tr data-id="${c.id}">
       <td>${c.sort_order}</td><td class="t-title">${esc(c.name)}</td><td>${esc(c.group_name || "—")}</td><td dir="ltr">${esc(c.slug)}</td><td>${nf(cnt[c.id] || 0)}</td>
-      <td><span class="badge ${c.active ? "b-published" : "b-draft"}">${c.active ? "ظاهر" : "معطّل"}</span></td>
+      <td><span class="badge ${c.active ? "tn-ok" : "tn-off"}">${c.active ? "ظاهر" : "معطّل"}</span></td>
       <td><div class="row-acts"><button class="btn btn-ghost btn-sm" data-a="edit">${ico("edit")}</button><button class="btn btn-ghost btn-sm" data-a="toggle">${c.active ? "تعطيل" : "تفعيل"}</button>${can("admin") ? `<button class="btn btn-danger btn-sm" data-a="delete">${ico("trash")}</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
   }
   $("#tbl").addEventListener("click", async (e) => {

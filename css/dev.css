@@ -108,3 +108,12 @@ body[data-view="dev"] .foot, body[data-view="project"] .foot { display: none; }
   .dv-search { flex-basis: 100%; }
 }
 #dvProjs { display: flex; flex-direction: column; gap: 18px; }
+
+/* بطاقة خدمة بصورة */
+.dv-svc.has-img { padding: 0; gap: 0; overflow: hidden; align-items: stretch; text-align: center; }
+.dv-svc.has-img img { width: 100%; aspect-ratio: 640 / 450; object-fit: cover; display: block; }
+.dv-svc.has-img p { padding: 12px 14px 16px; }
+.dv-svc .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dv-hero { grid-template-columns: 1fr 1.15fr; }
+.dv-hero-art img { width: auto; max-width: 100%; height: auto; max-height: 400px; border-radius: 22px; box-shadow: 0 0 40px rgba(47,139,255,.45); }
+@media (max-width: 820px) { .dv-hero { grid-template-columns: 1fr; } }

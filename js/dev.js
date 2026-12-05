@@ -45,7 +45,7 @@ async function load(force = false) {
   })();
   return pending;
 }
-const cfg = async () => { const d = await loadSiteData().catch(() => null); const s = d?.settings?.devpage || {}; const o = {}; for (const k in D) o[k] = (s[k] || "").trim() || D[k]; o.hero_image = s.hero_image || ""; return o; };
+const cfg = async () => { const d = await loadSiteData().catch(() => null); const s = d?.settings?.devpage || {}; const o = {}; for (const k in D) o[k] = (s[k] || "").trim() || D[k]; o.hero_image = s.hero_image === undefined ? "assets/images/dev/hero.webp" : s.hero_image || ""; return o; };
 const norm = (s) => String(s || "").toLowerCase().replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
 const withText = (u, t) => (u ? u + (u.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(t) : "#");
 
@@ -63,7 +63,9 @@ export async function renderDev() {
   paint(root);
 }
 
-const svcCard = (s) => `<article class="dv-svc"><span class="si">${s.image ? `<img src="${esc(mediaUrl(s.image))}" alt="" loading="lazy">` : ico(SAFE_ICON.test(s.icon) ? s.icon : "code-xml")}</span><h3>${esc(s.title)}</h3>${s.description ? `<p>${esc(s.description)}</p>` : ""}</article>`;
+const svcCard = (s) => s.image
+  ? `<article class="dv-svc has-img"><img src="${esc(mediaUrl(s.image))}" alt="${esc(s.title)}" loading="lazy" decoding="async"><h3 class="sr">${esc(s.title)}</h3>${s.description ? `<p>${esc(s.description)}</p>` : ""}</article>`
+  : `<article class="dv-svc"><span class="si">${ico(SAFE_ICON.test(s.icon) ? s.icon : "code-xml")}</span><h3>${esc(s.title)}</h3>${s.description ? `<p>${esc(s.description)}</p>` : ""}</article>`;
 const projCard = (p) => `<a class="dv-proj" href="#project/${p.id}" data-project="${p.id}"><span class="pi">${p.cover ? `<img src="${esc(mediaUrl(p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : ico("image")}</span>
   <span class="pb">${p.category ? `<span class="dv-tag">${esc(p.category)}</span>` : ""}<h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ""}</span></a>`;
 

@@ -1,8 +1,8 @@
 /* أقسام الإدارة: Slider · الخدمات · الملفات · الإعدادات · المشرفون · السجل */
-import { sb, state, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, fmtDate, fmtDateTime, mediaUrl, uploadFile, UPLOAD_RULES, STATUS_LABEL, publicUrl, download, toCSV, nf } from "./core.js";
+import { sb, state, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, fmtDate, fmtDateTime, mediaUrl, uploadFile, UPLOAD_RULES, STATUS_LABEL, tone, publicUrl, download, toCSV, nf } from "./core.js";
 import { ACTION_AR, ENTITY_AR } from "./dashboard.js";
 
-const ROLE_AR = { super_admin: "Super Admin", admin: "Admin", editor: "Editor" };
+const ROLE_AR = { super_admin: "المدير العام", admin: "مدير", editor: "محرر" };
 const getSetting = async (key) => { const { data } = await sb.from("dk_site_settings").select("value").eq("key", key).maybeSingle(); return data?.value || {}; };
 const saveSetting = (key, value) => guard(sb.from("dk_site_settings").upsert({ key, value, updated_by: state.user.id }), "تم حفظ الإعدادات");
 
@@ -25,11 +25,11 @@ export async function slider(view, { can }) {
         </form></div>
       <div class="cols">
         <div class="card"><h2><span>${ico("layers")} الإعلانات المختارة (حسب الترتيب)</span></h2>
-          <div class="list" id="selList">${sel().map((x, i) => `<div class="item" data-id="${x.id}"><b>${i + 1}</b>${x.image ? `<img class="thumb" src="${esc(mediaUrl(x.image))}" alt="">` : ""}<div class="grow"><b>${esc(x.title)}</b><div class="t-sub"><span class="badge b-${x.effective_status}">${STATUS_LABEL[x.effective_status]}</span> ${i === 0 ? '<span class="badge b-slider">رئيسي</span>' : ""}</div></div>
+          <div class="list" id="selList">${sel().map((x, i) => `<div class="item" data-id="${x.id}"><b>${i + 1}</b>${x.image ? `<img class="thumb" src="${esc(mediaUrl(x.image))}" alt="">` : ""}<div class="grow"><b>${esc(x.title)}</b><div class="t-sub"><span class="badge tn-${tone(x.effective_status)}">${STATUS_LABEL[x.effective_status]}</span> ${i === 0 ? '<span class="badge tn-gold">رئيسي</span>' : ""}</div></div>
             <button class="btn btn-ghost btn-sm" data-up title="أعلى">${ico("up")}</button><button class="btn btn-ghost btn-sm" data-down title="أسفل">${ico("down")}</button><button class="btn btn-danger btn-sm" data-off title="إزالة من Slider">${ico("x")}</button></div>`).join("") || '<div class="empty">لم تختر أي إعلان بعد — اختر من القائمة المجاورة.</div>'}</div>
           <h2 style="margin-top:18px"><span>معاينة</span></h2><div class="preview" id="pv"></div></div>
         <div class="card"><h2><span>${ico("megaphone")} أضف إلى Slider</span></h2>
-          <div class="list">${list.filter((x) => !x.is_slider).map((x) => `<div class="item" data-id="${x.id}">${x.image ? `<img class="thumb" src="${esc(mediaUrl(x.image))}" alt="">` : ""}<div class="grow"><b>${esc(x.title)}</b><div class="t-sub"><span class="badge b-${x.effective_status}">${STATUS_LABEL[x.effective_status]}</span></div></div><button class="btn btn-y btn-sm" data-on ${x.image ? "" : "disabled title=\"يحتاج صورة\""}>${ico("plus")}</button></div>`).join("") || '<div class="empty">لا إعلانات أخرى.</div>'}</div></div>
+          <div class="list">${list.filter((x) => !x.is_slider).map((x) => `<div class="item" data-id="${x.id}">${x.image ? `<img class="thumb" src="${esc(mediaUrl(x.image))}" alt="">` : ""}<div class="grow"><b>${esc(x.title)}</b><div class="t-sub"><span class="badge tn-${tone(x.effective_status)}">${STATUS_LABEL[x.effective_status]}</span></div></div><button class="btn btn-y btn-sm" data-on ${x.image ? "" : "disabled title=\"يحتاج صورة\""}>${ico("plus")}</button></div>`).join("") || '<div class="empty">لا إعلانات أخرى.</div>'}</div></div>
       </div>`;
     preview();
   }
@@ -76,7 +76,7 @@ export async function services(view) {
   async function load() {
     const { data } = await guard(sb.from("dk_services").select("*").order("sort_order"));
     view.innerHTML = `<div class="card"><div class="toolbar"><div class="grow muted">خدمات PUBG وFree Fire وأسعارها تبقى كما هي (تُدار من صفحة شحن الألعاب).</div><button class="btn btn-y" id="addSvc">${ico("plus")} إضافة خدمة</button></div></div>
-      <div class="list">${data.map((s, i) => `<div class="item" data-id="${s.id}">${s.image ? `<img class="thumb" src="${esc(mediaUrl(s.image))}" alt="">` : ""}<div class="grow"><b>${esc(s.title)}</b> <span class="muted">${esc(s.subtitle || "")}</span><div class="t-sub">${esc(s.key)} · ${s.visible ? '<span class="badge b-published">ظاهرة</span>' : '<span class="badge b-draft">مخفية</span>'}</div></div>
+      <div class="list">${data.map((s, i) => `<div class="item" data-id="${s.id}">${s.image ? `<img class="thumb" src="${esc(mediaUrl(s.image))}" alt="">` : ""}<div class="grow"><b>${esc(s.title)}</b> <span class="muted">${esc(s.subtitle || "")}</span><div class="t-sub">${esc(s.key)} · ${s.visible ? '<span class="badge tn-ok">ظاهرة</span>' : '<span class="badge tn-off">مخفية</span>'}</div></div>
         <button class="btn btn-ghost btn-sm" data-mv="-1" ${i ? "" : "disabled"}>${ico("up")}</button><button class="btn btn-ghost btn-sm" data-mv="1" ${i < data.length - 1 ? "" : "disabled"}>${ico("down")}</button>
         <button class="btn btn-ghost btn-sm" data-edit>${ico("edit")}</button></div>`).join("")}</div>`;
     view.dataset.rows = JSON.stringify(data);
@@ -149,7 +149,7 @@ export async function media(view, { can }) {
     if (error) { box.innerHTML = `<div class="empty">${esc(dbError(error))}</div>`; return; }
     const files = data.filter((f) => f.name && f.id);
     box.innerHTML = files.length ? `<div class="media-grid">${files.map((f) => { const p = `${folder}/${f.name}`, isPdf = f.name.endsWith(".pdf"), u = used.has(p);
-      return `<div class="m-item" data-p="${esc(p)}">${isPdf ? `<div class="pdf">${ico("file")}</div>` : `<img loading="lazy" src="${esc(publicUrl(p))}" alt="">`}<div class="mi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span>${((f.metadata?.size || 0) / 1024).toFixed(0)}KB · ${u ? '<span class="badge b-published">مستخدم</span>' : '<span class="badge b-expired">غير مستخدم</span>'}</span>
+      return `<div class="m-item" data-p="${esc(p)}">${isPdf ? `<div class="pdf">${ico("file")}</div>` : `<img loading="lazy" src="${esc(publicUrl(p))}" alt="">`}<div class="mi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span>${((f.metadata?.size || 0) / 1024).toFixed(0)}KB · ${u ? '<span class="badge tn-ok">مستخدم</span>' : '<span class="badge tn-bad">غير مستخدم</span>'}</span>
         <div class="row-acts"><button class="btn btn-ghost btn-sm" data-copy title="نسخ الرابط">${ico("copy")}</button><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(publicUrl(p))}">${ico("eye")}</a>${can("admin") ? `<button class="btn btn-danger btn-sm" data-del ${u ? 'title="مستخدم حالياً"' : ""}>${ico("trash")}</button>` : ""}</div></div></div>`; }).join("")}</div>` : '<div class="empty">لا توجد ملفات في هذا القسم</div>';
   }
   view.addEventListener("click", async (e) => {
@@ -209,7 +209,7 @@ export async function settings(view, { can }) {
   });
 }
 
-/* ===================== المشرفون (Super Admin) ===================== */
+/* ===================== المشرفون (المدير العام فقط) ===================== */
 async function callAdmin(body) {
   const { data, error } = await sb.functions.invoke("dk-admin-users", { body });
   if (error) { let msg = error.message; try { const j = await error.context?.json?.(); msg = j?.error || msg; } catch { /* */ } throw new Error(msg); }
@@ -222,9 +222,9 @@ export async function admins(view) {
     view.innerHTML = `<div class="card"><div class="toolbar"><div class="grow muted">التسجيل العام للمشرفين غير متاح — الإضافة من هنا فقط.</div><button class="btn btn-y" id="addAdm">${ico("plus")} إضافة مشرف</button></div></div>
       <div class="card"><div class="tbl-wrap"><table><thead><tr><th>المشرف</th><th>الدور</th><th>الحالة</th><th>أُنشئ</th><th>إجراءات</th></tr></thead><tbody>${data.map((a) => `<tr data-id="${a.user_id}"><td><b>${esc(a.display_name || "—")}</b><div class="t-sub" dir="ltr">${esc(a.email)}</div></td>
         <td><select data-role ${a.user_id === state.user.id ? "disabled" : ""}>${Object.entries(ROLE_AR).map(([k, l]) => `<option value="${k}" ${k === a.role ? "selected" : ""}>${l}</option>`).join("")}</select></td>
-        <td><span class="badge ${a.active ? "b-published" : "b-draft"}">${a.active ? "نشط" : "معطّل"}</span></td><td>${fmtDate(a.created_at)}</td>
+        <td><span class="badge ${a.active ? "tn-ok" : "tn-off"}">${a.active ? "نشط" : "معطّل"}</span></td><td>${fmtDate(a.created_at)}</td>
         <td><div class="row-acts"><button class="btn btn-ghost btn-sm" data-act="toggle" ${a.user_id === state.user.id ? "disabled" : ""}>${a.active ? "تعطيل" : "تفعيل"}</button><button class="btn btn-ghost btn-sm" data-act="pw">${ico("key")}</button><button class="btn btn-danger btn-sm" data-act="del" ${a.user_id === state.user.id ? "disabled" : ""}>${ico("trash")}</button></div></td></tr>`).join("")}</tbody></table></div>
-      <p class="hint"><b>Super Admin:</b> كل الصلاحيات · <b>Admin:</b> الإعلانات والمسابقات والخدمات والإعدادات والسجل · <b>Editor:</b> إضافة وتعديل المحتوى فقط.</p></div>`;
+      <p class="hint"><b>المدير العام:</b> كل الصلاحيات · <b>مدير:</b> الإعلانات والمسابقات والخدمات والإعدادات والسجل · <b>محرر:</b> إضافة وتعديل المحتوى فقط.</p></div>`;
     view.__rows = data;
   }
   const run = async (body, ok) => { try { await callAdmin(body); toast(ok); await load(); } catch (e) { toast(dbError(e), "err"); } };
@@ -232,7 +232,7 @@ export async function admins(view) {
   view.addEventListener("click", async (e) => {
     if (e.target.closest("#addAdm")) {
       const m = openModal(`<h3>إضافة مشرف</h3><form class="form" novalidate><label>الاسم<input name="n"></label><label>البريد *<input name="e" type="email" dir="ltr"></label><label>كلمة مرور مؤقتة * (10 أحرف+)<input name="p" type="text" dir="ltr" autocomplete="off"></label>
-        <label>الدور<select name="r"><option value="editor">Editor</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label><p class="form-err"></p><div class="actions"><button class="btn btn-primary">إنشاء</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
+        <label>الدور<select name="r"><option value="editor">محرر</option><option value="admin">مدير</option><option value="super_admin">المدير العام</option></select></label><p class="form-err"></p><div class="actions"><button class="btn btn-primary">إنشاء</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
       $("form", m.el).addEventListener("submit", async (ev) => {
         ev.preventDefault(); const f = ev.target.elements, btn = $("button", m.el); btn.disabled = true;
         try { await callAdmin({ action: "create", email: f.e.value, password: f.p.value, display_name: f.n.value, role: f.r.value }); toast("تم إنشاء المشرف — أبلغه بكلمة المرور وليغيّرها"); m.close(); load(); }

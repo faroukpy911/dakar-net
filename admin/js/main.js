@@ -2,25 +2,24 @@
 import { sb, getRemember, setRemember, state, $, $$, esc, ico, toast, dbError, openModal, confirmBox, nf, fmtDateTime } from "./core.js";
 
 const PAGES = {
-  dashboard: { t: "لوحة التحكم", s: "إدارة المحتوى ومتابعة الإحصائيات", i: "home", min: "editor", mod: "./dashboard.js" },
-  ads: { t: "إدارة الإعلانات", s: "إضافة وتعديل ونشر وجدولة الإعلانات", i: "megaphone", min: "editor", mod: "./ads.js", arg: "ad" },
-  competitions: { t: "المسابقات والتسجيلات", s: "مسابقات التوظيف والتسجيلات الإلكترونية", i: "trophy", min: "editor", mod: "./ads.js", arg: "competition" },
-  store: { t: "إدارة المتجر", s: "المنتجات والأسعار والمخزون والصور", i: "cart", min: "editor", mod: "./store.js", fn: "products" },
-  storecats: { t: "تصنيفات المتجر", s: "إضافة وترتيب تصنيفات المنتجات", i: "tag", min: "admin", mod: "./store.js", fn: "categories" },
-  devprojects: { t: "مشاريع التصميم والتطوير", s: "معرض أعمالنا: إضافة وتعديل ونشر وإخفاء", i: "briefcase", min: "editor", mod: "./dev.js", fn: "projects" },
-  devrequests: { t: "طلبات المشاريع", s: "طلبات العملاء من صفحة التصميم والتطوير", i: "inbox", min: "editor", mod: "./dev.js", fn: "requests" },
-  devservices: { t: "خدمات التصميم والتطوير", s: "بطاقات الخدمات في الصفحة", i: "code", min: "admin", mod: "./dev.js", fn: "devservices" },
-  devpage: { t: "محتوى صفحة التطوير", s: "الـ Hero والعناوين والصورة", i: "palette", min: "admin", mod: "./dev.js", fn: "devpage" },
-  slider: { t: "Slider الإعلانات", s: "الإعلانات الرئيسية في صفحة التسجيلات", i: "layers", min: "editor", mod: "./manage.js", fn: "slider" },
-  services: { t: "إدارة الخدمات", s: "تعديل خدمات الموقع وترتيبها", i: "grid", min: "admin", mod: "./manage.js", fn: "services" },
-  media: { t: "مكتبة الملفات", s: "الصور وملفات PDF", i: "image", min: "editor", mod: "./manage.js", fn: "media" },
-  stats: { t: "إحصائيات الزوار", s: "تحليلات داخلية — بدون بيانات شخصية", i: "chart", min: "editor", mod: "./dashboard.js", fn: "stats" },
-  settings: { t: "إعدادات الموقع", s: "الإعدادات العامة والتصدير", i: "gear", min: "admin", mod: "./manage.js", fn: "settings" },
-  admins: { t: "المشرفون", s: "الحسابات والصلاحيات", i: "users", min: "super_admin", mod: "./manage.js", fn: "admins" },
-  logs: { t: "سجل النشاطات", s: "كل العمليات الإدارية", i: "clock", min: "admin", mod: "./manage.js", fn: "logs" },
+  dashboard: { g: "", t: "الرئيسية", s: "ملخص سريع واختصارات للعمل", i: "home", min: "editor", mod: "./dashboard.js" },
+  ads: { g: "المحتوى", t: "الإعلانات", s: "إضافة وتعديل ونشر الإعلانات", i: "megaphone", min: "editor", mod: "./ads.js", arg: "ad" },
+  competitions: { g: "المحتوى", t: "المسابقات", s: "مسابقات التوظيف والتسجيلات", i: "trophy", min: "editor", mod: "./ads.js", arg: "competition" },
+  slider: { g: "المحتوى", t: "شريط الإعلانات", s: "الإعلانات المعروضة أعلى صفحة التسجيلات", i: "layers", min: "editor", mod: "./manage.js", fn: "slider" },
+  store: { g: "المتجر", t: "المنتجات", s: "المنتجات والأسعار والمخزون والصور", i: "cart", min: "editor", mod: "./store.js", fn: "products" },
+  storecats: { g: "المتجر", t: "التصنيفات", s: "تصنيفات المتجر", i: "tag", min: "admin", mod: "./store.js", fn: "categories" },
+  devprojects: { g: "التصميم والتطوير", t: "المشاريع", s: "معرض أعمالنا: إضافة ونشر وإخفاء", i: "briefcase", min: "editor", mod: "./dev.js", fn: "projects" },
+  devrequests: { g: "التصميم والتطوير", t: "طلبات العملاء", s: "طلبات المشاريع الواردة من الموقع", i: "inbox", min: "editor", mod: "./dev.js", fn: "requests" },
+  devpage: { g: "التصميم والتطوير", t: "إعدادات الصفحة", s: "نصوص الصفحة وصورتها وبطاقات الخدمات", i: "palette", min: "admin", mod: "./dev.js", fn: "devsettings" },
+  services: { g: "الموقع", t: "خدمات الرئيسية", s: "بطاقات الخدمات في الصفحة الرئيسية", i: "grid", min: "admin", mod: "./manage.js", fn: "services" },
+  media: { g: "الموقع", t: "الصور والملفات", s: "مكتبة الصور وملفات PDF", i: "image", min: "editor", mod: "./manage.js", fn: "media" },
+  settings: { g: "الموقع", t: "إعدادات الموقع", s: "معلومات الموقع وروابط التواصل", i: "gear", min: "admin", mod: "./manage.js", fn: "settings" },
+  stats: { g: "النظام", t: "الإحصائيات", s: "زيارات الموقع (بدون بيانات شخصية)", i: "chart", min: "editor", mod: "./dashboard.js", fn: "stats" },
+  admins: { g: "النظام", t: "المشرفون", s: "الحسابات والصلاحيات", i: "users", min: "super_admin", mod: "./manage.js", fn: "admins" },
+  logs: { g: "النظام", t: "سجل النشاط", s: "من فعل ماذا ومتى", i: "clock", min: "admin", mod: "./manage.js", fn: "logs" },
 };
 const RANK = { editor: 1, admin: 2, super_admin: 3 };
-const ROLE_AR = { super_admin: "Super Admin", admin: "Admin", editor: "Editor" };
+const ROLE_AR = { super_admin: "المدير العام", admin: "مدير", editor: "محرر" };
 const can = (min) => RANK[state.admin?.role] >= RANK[min];
 
 const show = (id) => { for (const x of ["boot", "login", "app"]) $("#" + x).hidden = x !== id; };
@@ -115,8 +114,12 @@ function mountApp() {
   $("#siteLink").innerHTML = ico("external");
   $("#logoutBtn").innerHTML = `${ico("logout")} تسجيل الخروج`;
   const nav = Object.entries(PAGES).filter(([, p]) => can(p.min));
-  $("#nav").innerHTML = nav.map(([k, p]) => `<a href="#${k}" data-k="${k}">${ico(p.i)}<span>${p.t.replace("إدارة ", "")}</span></a>`).join("")
-    + `<a href="#" data-pw>${ico("key")}<span>كلمة المرور</span></a>`;
+  let lastG = null;
+  $("#nav").innerHTML = nav.map(([k, p]) => {
+    const head = p.g && p.g !== lastG ? `<div class="nav-g">${p.g}</div>` : "";
+    lastG = p.g || lastG;
+    return `${head}<a href="#${k}" data-k="${k}">${ico(p.i)}<span>${p.t}</span></a>`;
+  }).join("") + `<div class="nav-g">الحساب</div><a href="#" data-pw>${ico("key")}<span>كلمة المرور</span></a>`;
   $("[data-pw]").addEventListener("click", (e) => { e.preventDefault(); closeSide(); openPasswordModal(); });
   if (!mounted) {
     mounted = true;
@@ -143,6 +146,7 @@ async function route() {
   let page = PAGES[key];
   if (!page || !can(page.min)) { location.hash = "#dashboard"; return; }
   const seq = ++routeSeq;
+  $$(".modal-wrap").forEach((w) => w.remove()); document.body.classList.remove("no-scroll");
   $$("#nav a[data-k]").forEach((a) => a.classList.toggle("on", a.dataset.k === key));
   $("#pageTitle").textContent = page.t; $("#pageSub").textContent = page.s;
   document.title = `${page.t} — Dakar.net`;

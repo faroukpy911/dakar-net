@@ -1,8 +1,8 @@
 /* الصفحة الرئيسية + صفحة الإحصائيات (أرقام حقيقية من قاعدة البيانات عبر dk_stats / dk_dashboard_counts) */
-import { sb, $, $$, esc, ico, nf, fmtDate, fmtDateTime, guard, toast, mediaUrl, STATUS_LABEL } from "./core.js";
+import { sb, state, $, $$, esc, ico, nf, fmtDate, fmtDateTime, guard, toast, mediaUrl, STATUS_LABEL, tone } from "./core.js";
 
 const DEVICE_AR = { mobile: "هاتف", desktop: "حاسوب", tablet: "تابلت", unknown: "غير محدد" };
-const SRC_AR = { direct: "دخول مباشر" };
+const PAGE_AR = { "": "الرئيسية", home: "الرئيسية", store: "المتجر", product: "صفحة منتج", dev: "التصميم والتطوير", project: "صفحة مشروع", contact: "اتصل بنا", games: "شحن الألعاب", pubg: "PUBG", freefire: "Free Fire", register: "التسجيلات", ad: "صفحة إعلان" };
 const PAL = ["#2f8bff", "#ffc21a", "#25d366", "#a855f7", "#ff6b3d", "#14b8a6", "#94a3b8", "#f43f5e"];
 const charts = [];
 function chartTheme() {
@@ -46,51 +46,37 @@ function periodTabs(cur) {
   return `<div class="tabs" id="rangeTabs">${[[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(([d, l]) => `<button data-d="${d}" class="${d === cur ? "on" : ""}">${l}</button>`).join("")}</div>`;
 }
 
-/* ---------------- الرئيسية ---------------- */
-export default async function dashboard(view) {
+/* ---------------- الرئيسية (مبسّطة: أرقام أساسية + اختصارات + أحدث الإعلانات) ---------------- */
+export default async function dashboard(view, { can } = {}) {
   killCharts(); chartTheme();
-  const [counts, stats, ads, logs] = await Promise.all([
+  const [counts, stats, ads, reqs] = await Promise.all([
     guard(sb.rpc("dk_dashboard_counts")),
     guard(sb.rpc("dk_stats", { p_days: 30 })),
-    guard(sb.from("dk_ads_effective").select("id,title,image,effective_status,publish_at,kind").order("created_at", { ascending: false }).limit(6)),
-    sb.from("dk_activity_logs").select("*").order("created_at", { ascending: false }).limit(6),
+    guard(sb.from("dk_ads_effective").select("id,title,image,effective_status,publish_at,kind").order("created_at", { ascending: false }).limit(5)),
+    sb.from("dk_project_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
-  const c = counts.data, s = stats.data;
+  const c = counts.data, s = stats.data, newReqs = reqs.count || 0;
   const card = (cls, icon, val, label, href) => `<a class="stat ${cls}" href="${href}">${ico(icon)}<div><b>${nf(val)}</b><small>${label}</small></div></a>`;
+  const ROLE = { super_admin: "المدير العام", admin: "مدير", editor: "محرر" };
+  const quick = [["s-purple", "megaphone", "إضافة إعلان", "#ads?new", "editor"], ["s-blue", "trophy", "إضافة مسابقة", "#competitions?new", "editor"],
+    ["s-green", "cart", "المنتجات", "#store", "editor"], ["s-gold", "briefcase", "إضافة مشروع", "#devprojects", "editor"],
+    ["s-teal", "inbox", `طلبات العملاء${newReqs ? ` (${nf(newReqs)} جديد)` : ""}`, "#devrequests", "editor"]].filter((q) => !can || can(q[4]));
   view.innerHTML = `
+    <div class="welcome"><h2>مرحباً ${esc(state.admin?.display_name || "")} 👋</h2><p class="muted">دورك: ${ROLE[state.admin?.role] || ""} — اختر ما تريد فعله من الاختصارات أو من القائمة الجانبية.</p></div>
     <div class="stats">
-      ${card("s-purple", "users", s.total_sessions, "إجمالي الزوار (تقريبي)", "#stats")}
       ${card("s-blue", "users", s.today_sessions, "زوار اليوم", "#stats")}
       ${card("s-green", "eye", s.total_views, "مشاهدات الصفحات", "#stats")}
-      ${card("s-gold", "megaphone", c.active, "إعلانات نشطة", "#ads")}
-      ${card("s-teal", "trophy", c.competitions, "مسابقات حالية", "#competitions")}
-      ${card("s-red", "clock", c.expired, "إعلانات منتهية", "#ads")}
-      ${card("s-slate", "file", c.scheduled, "إعلانات مجدولة", "#ads")}
+      ${card("s-gold", "megaphone", c.active, "إعلانات منشورة", "#ads")}
+      ${card(newReqs ? "s-red" : "s-slate", "inbox", newReqs, "طلبات مشاريع جديدة", "#devrequests")}
     </div>
+    <div class="card"><h2><span>${ico("plus")} اختصارات سريعة</span></h2><div class="quick">${quick.map(([cl, ic, t, h]) => `<a class="${cl}" href="${h}">${ico(ic)}${t}</a>`).join("")}</div></div>
     <div class="cols">
-      <div class="card"><h2><span>${ico("chart")} إحصائيات الزوار</span>${periodTabs(30)}</h2><div class="chart-box" id="lineBox"><canvas id="lineC"></canvas></div>
-        <p class="hint">الزوار الفريدون تقريبيون: يُحتسبون بمعرّف جلسة عشوائي لكل متصفح، لا بهوية الشخص.</p></div>
-      <div class="card"><h2><span>${ico("layers")} توزيع الأجهزة</span></h2><div class="chart-box" id="devBox"><canvas id="devC"></canvas></div></div>
-    </div>
-    <div class="cols">
-      <div class="card"><h2><span>${ico("megaphone")} أحدث الإعلانات</span><a class="btn btn-ghost btn-sm" href="#ads">عرض الكل</a></h2>
-        <div class="list">${ads.data.length ? ads.data.map((a) => `<a class="item" href="#${a.kind === "competition" ? "competitions" : "ads"}">${a.image ? `<img class="thumb" src="${esc(mediaUrl(a.image))}" alt="" loading="lazy">` : ""}<div class="grow"><b>${esc(a.title)}</b><div class="t-sub">${fmtDate(a.publish_at)}</div></div><span class="badge b-${a.effective_status}">${STATUS_LABEL[a.effective_status]}</span></a>`).join("") : '<div class="empty">لا توجد إعلانات بعد — ابدأ بإضافة أول إعلان</div>'}</div></div>
-      <div class="card"><h2><span>${ico("plus")} إدارة سريعة</span></h2><div class="quick">
-        <a class="s-purple" href="#ads?new">${ico("plus")}إضافة إعلان</a><a class="s-blue" href="#competitions?new">${ico("trophy")}إضافة مسابقة</a>
-        <a class="s-green" href="#services">${ico("grid")}إدارة الخدمات</a><a class="s-gold" href="#stats">${ico("chart")}الإحصائيات</a></div>
-        <h2 style="margin-top:18px"><span>${ico("clock")} آخر نشاطات الإدارة</span></h2>
-        <div class="list">${(logs.data || []).length ? logs.data.map((l) => `<div class="item"><div class="grow"><b>${esc(l.actor_email || "النظام")}</b> <span class="muted">${ACTION_AR[l.action] || l.action} ${ENTITY_AR[l.entity] || l.entity}</span><div class="t-sub">${esc(l.summary || "")} · ${fmtDateTime(l.created_at)}</div></div></div>`).join("") : '<div class="empty">لا نشاط بعد</div>'}</div></div>
+      <div class="card"><h2><span>${ico("chart")} زوار آخر 30 يوماً</span><a class="btn btn-ghost btn-sm" href="#stats">التفاصيل</a></h2><div class="chart-box" id="lineBox"><canvas id="lineC"></canvas></div>
+        <p class="hint">الأرقام تقريبية ولا تتضمن أي بيانات شخصية.</p></div>
+      <div class="card"><h2><span>${ico("megaphone")} آخر الإعلانات</span><a class="btn btn-ghost btn-sm" href="#ads">عرض الكل</a></h2>
+        <div class="list">${ads.data.length ? ads.data.map((a) => `<a class="item" href="#${a.kind === "competition" ? "competitions" : "ads"}">${a.image ? `<img class="thumb" src="${esc(mediaUrl(a.image))}" alt="">` : ""}<div class="grow"><b>${esc(a.title)}</b><div class="t-sub">${fmtDate(a.publish_at)}</div></div><span class="badge tn-${tone(a.effective_status)}">${STATUS_LABEL[a.effective_status]}</span></a>`).join("") : '<div class="empty">لا توجد إعلانات بعد</div>'}</div></div>
     </div>`;
-  const draw = (d) => { const lb = $("#lineBox"); lb.innerHTML = '<canvas id="lineC"></canvas>'; killCharts(); chartTheme(); lineChart($("#lineC"), d.daily, "sessions"); };
-  draw(s);
-  s.devices.length ? donut($("#devC"), s.devices, DEVICE_AR) : noData($("#devBox"));
-  $("#rangeTabs").addEventListener("click", async (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    $$("#rangeTabs button").forEach((x) => x.classList.toggle("on", x === b));
-    const { data } = await guard(sb.rpc("dk_stats", { p_days: +b.dataset.d }));
-    draw(data); data.devices.length && (donutRedraw(data));
-  });
-  function donutRedraw(d) { const box = $("#devBox"); box.innerHTML = '<canvas id="devC"></canvas>'; donut($("#devC"), d.devices, DEVICE_AR); }
+  lineChart($("#lineC"), s.daily, "sessions");
 }
 export const ACTION_AR = { insert: "أضاف", update: "عدّل", delete: "حذف" };
 export const ENTITY_AR = { dk_ads: "إعلاناً/مسابقة", dk_services: "خدمة", dk_site_settings: "إعداداً", dk_admins: "مشرفاً", dk_categories: "تصنيفاً" };
@@ -116,22 +102,17 @@ export async function stats(view) {
       <div class="card"><h2><span>${ico("chart")} تطور الزوار والمشاهدات</span></h2><div class="chart-box"><canvas id="c1"></canvas></div></div>
       <div class="cols3">
         <div class="card"><h2><span>الأجهزة</span></h2><div class="chart-box sm" id="b1"><canvas id="c2"></canvas></div></div>
-        <div class="card"><h2><span>المتصفحات</span></h2><div class="chart-box sm" id="b2"><canvas id="c3"></canvas></div></div>
-        <div class="card"><h2><span>مصادر الدخول</span></h2><div class="chart-box sm" id="b3"><canvas id="c4"></canvas></div></div>
-      </div>
-      <div class="cols3">
         <div class="card"><h2><span>أكثر الصفحات مشاهدة</span></h2><div class="chart-box sm" id="b4"><canvas id="c5"></canvas></div></div>
         <div class="card"><h2><span>الأحداث المهمة</span></h2><div class="chart-box sm" id="b5"><canvas id="c6"></canvas></div></div>
-        <div class="card"><h2><span>الدول (تقريبي)</span></h2><div class="chart-box sm" id="b6"><canvas id="c7"></canvas></div></div>
       </div>
       <p class="hint">لا تُسجَّل كلمات مرور ولا بيانات شخصية ولا بصمة جهاز. الروبوتات الواضحة وزيارات لوحة التحكم مستبعدة. الأرقام تقريبية بطبيعتها.</p>`;
     lineChart($("#c1"), s.daily, "both");
     const EV = { open_register: "فتح التسجيلات", open_ad: "فتح إعلان", external_click: "رابط خارجي", open_games: "شحن الألعاب" };
     const PG = {};
-    s.top_pages.forEach((p) => { PG[p.name] = p.name === "/" || p.name === "#home" ? "الرئيسية" : p.name; });
+    s.top_pages.forEach((p) => { PG[p.name] = PAGE_AR[p.name.replace(/^[/#]+/, "").split("/")[0]] || (p.name === "/" ? "الرئيسية" : p.name); });
     const put = (id, cv, items, fn, map) => items.length ? fn($(cv), items, map) : noData($(id));
-    put("#b1", "#c2", s.devices, donut, DEVICE_AR); put("#b2", "#c3", s.browsers, donut); put("#b3", "#c4", s.sources, donut, SRC_AR);
-    put("#b4", "#c5", s.top_pages, bars, PG); put("#b5", "#c6", s.events, bars, EV); put("#b6", "#c7", s.countries, bars);
+    put("#b1", "#c2", s.devices, donut, DEVICE_AR);
+    put("#b4", "#c5", s.top_pages, bars, PG); put("#b5", "#c6", s.events, bars, EV);
     $("#rangeTabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { days = +b.dataset.d; load(); } });
   }
   await load();

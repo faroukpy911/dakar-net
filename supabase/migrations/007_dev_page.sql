@@ -130,6 +130,6 @@ grant execute on function public.dk_submit_project_request(text,text,text,text,t
 -- خدمات الصفحة الافتراضية (تُعدَّل/تُحذف من لوحة التحكم)
 insert into public.dk_dev_services (title, description, icon, sort_order) values
  ('تصميم وتطوير مواقع الويب', 'مواقع عصرية ومتجاوبة مع كل الأجهزة', 'globe', 1),
- ('تطبيقات الهاتف Android وiOS', 'تطبيقات موبايل متميزة وسلسة', 'smartphone', 2),
+ ('تطبيقات الهاتف Android و iOS', 'تطبيقات موبايل متميزة وسلسة', 'smartphone', 2),
  ('برمجة برامج سطح المكتب', 'برامج احترافية تناسب احتياجاتك', 'monitor', 3),
  ('التصميم الجرافيكي والخدمات الرقمية', 'تصميم احترافي وتجربة فريدة', 'palette', 4);

@@ -86,7 +86,7 @@ export function toast(msg, type = "ok") {
 export function openModal(html, { wide = false, onClose } = {}) {
   const wrap = document.createElement("div");
   wrap.className = "modal-wrap";
-  wrap.innerHTML = `<div class="modal${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div>`;
+  wrap.innerHTML = `<div class="modal${wide ? " wide" : ""}" role="dialog" aria-modal="true"><button type="button" class="modal-x" data-close aria-label="إغلاق">${ico("x")}</button>${html}</div>`;
   document.body.append(wrap);
   document.body.classList.add("no-scroll");
   const close = () => { wrap.remove(); if (!$(".modal-wrap")) document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); onClose?.(); };
@@ -130,6 +130,11 @@ export const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
 export const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 export const STATUS_LABEL = { draft: "مسودة", scheduled: "مجدول", published: "منشور", expired: "منتهي", paused: "موقوف", archived: "مؤرشف" };
+/* لون الشارة لكل حالة — موحّد في كل اللوحة: ok أخضر • warn برتقالي • bad أحمر • info أزرق • off رمادي */
+const TONES = { published: "ok", available: "ok", done: "ok", scheduled: "info", review: "info", contacted: "info", new: "warn", limited: "warn", paused: "warn",
+  expired: "bad", out_of_stock: "bad", rejected: "bad", unavailable: "off", draft: "off", hidden: "off", archived: "off" };
+export const tone = (k) => TONES[k] || "off";
+export const badge = (label, t = "off") => `<span class="badge tn-${t}">${esc(label)}</span>`;
 export const KIND_LABEL = { ad: "إعلان", competition: "مسابقة" };
 
 /* رفع الملفات مع التحقق من النوع والحجم */
@@ -198,3 +203,18 @@ export async function compressImage(file, { max = 1400, quality = 0.82 } = {}) {
   if (!blob) return file;
   return blob.size < file.size || file.type === "image/gif" ? new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file;
 }
+
+/* أزرار اختيار الملفات بالعربية (بدل نص المتصفح الإنجليزي/الفرنسي) */
+function enhanceFiles(root = document) {
+  root.querySelectorAll('input[type="file"]:not([data-enh])').forEach((inp) => {
+    inp.dataset.enh = "1"; inp.classList.add("file-native");
+    const wrap = document.createElement("span"); wrap.className = "filepick";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost btn-sm";
+    btn.textContent = inp.multiple ? "اختيار صور" : "اختيار ملف";
+    const name = document.createElement("span"); name.className = "hint"; name.textContent = "لم يتم اختيار أي ملف";
+    wrap.append(btn, name); inp.after(wrap);
+    btn.addEventListener("click", () => inp.click());
+    inp.addEventListener("change", () => { const n = inp.files?.length || 0; name.textContent = n === 0 ? "لم يتم اختيار أي ملف" : n === 1 ? inp.files[0].name : `${n} ملفات`; });
+  });
+}
+new MutationObserver(() => enhanceFiles()).observe(document.documentElement, { childList: true, subtree: true });

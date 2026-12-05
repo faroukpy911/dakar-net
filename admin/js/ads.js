@@ -1,5 +1,5 @@
 /* إدارة الإعلانات والمسابقات (CRUD كامل) — نفس الوحدة تخدم الصفحتين عبر kind */
-import { sb, state, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, fmtDate, fmtDateTime, toLocalInput, fromLocalInput, mediaUrl, uploadFile, UPLOAD_RULES, STATUS_LABEL, debounce, publicUrl } from "./core.js";
+import { sb, state, $, $$, esc, ico, toast, guard, dbError, openModal, confirmBox, fmtDate, fmtDateTime, toLocalInput, fromLocalInput, mediaUrl, uploadFile, UPLOAD_RULES, STATUS_LABEL, tone, debounce, publicUrl } from "./core.js";
 
 const PAGE = 10;
 const ONLY_ADMIN_DELETE = true;
@@ -40,8 +40,8 @@ export default async function ads(view, { arg: kind = "ad", can }) {
   const row = (a) => {
     const st = a.effective_status;
     return `<tr data-id="${a.id}"><td>${a.image ? `<img class="thumb" loading="lazy" src="${esc(mediaUrl(a.image))}" alt="">` : '<div class="thumb"></div>'}</td>
-      <td><div class="t-title">${esc(a.title)}</div>${a.is_slider ? `<span class="badge b-slider">Slider #${a.slider_order}</span>` : ""}</td>
-      <td>${esc(catMap[a.category] || "—")}</td><td><span class="badge b-${st}">${STATUS_LABEL[st]}</span></td>
+      <td><div class="t-title">${esc(a.title)}</div>${a.is_slider ? `<span class="badge tn-gold">Slider #${a.slider_order}</span>` : ""}</td>
+      <td>${esc(catMap[a.category] || "—")}</td><td><span class="badge tn-${tone(st)}">${STATUS_LABEL[st]}</span></td>
       <td>${fmtDate(a.publish_at)}</td><td>${a.expires_at ? fmtDate(a.expires_at) : "—"}</td>
       <td><div class="row-acts">
         <button class="btn btn-ghost btn-sm" data-a="edit" title="تعديل">${ico("edit")}</button>
@@ -116,7 +116,7 @@ export default async function ads(view, { arg: kind = "ad", can }) {
         <div class="actions"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn btn-ghost" type="button" id="pvBtn">معاينة</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div>
       </form>`, { wide: true });
     const form = $("#adForm", m.el);
-    const renderExtra = () => { $("#extraList", m.el).innerHTML = f.extra.map((p, i) => `<span class="badge b-draft">صورة ${i + 1} <a href="#" data-rm="${i}" aria-label="إزالة">✕</a></span>`).join(" "); };
+    const renderExtra = () => { $("#extraList", m.el).innerHTML = f.extra.map((p, i) => `<span class="badge tn-off">صورة ${i + 1} <a href="#" data-rm="${i}" aria-label="إزالة">✕</a></span>`).join(" "); };
     renderExtra();
     $("#extraList", m.el).addEventListener("click", (e) => { const r = e.target.closest("[data-rm]"); if (r) { e.preventDefault(); f.extra.splice(+r.dataset.rm, 1); renderExtra(); } });
     const folder = isComp ? "competitions" : "ads";

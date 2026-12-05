@@ -19,7 +19,7 @@ export async function projects(view, { can }) {
     const L = rows.filter((r) => (!q || r.title.toLowerCase().includes(q)) && (!s || String(+r.published) === s));
     $("#list").innerHTML = L.length ? `<div class="list">${L.map((r) => `<div class="item" data-id="${r.id}">
       ${r.cover ? `<img class="thumb" src="${esc(mediaUrl(r.cover))}" alt="">` : `<span class="thumb" style="display:grid;place-items:center">${ico("image")}</span>`}
-      <div class="grow"><b>${esc(r.title)}</b><div class="t-sub">${esc(r.category || "—")} · <span class="badge ${r.published ? "ok" : "off"}">${r.published ? "منشور" : "مخفي"}</span>${r.show_home ? ' <span class="badge info">في الواجهة</span>' : ""}</div></div>
+      <div class="grow"><b>${esc(r.title)}</b><div class="t-sub">${esc(r.category || "—")} · <span class="badge tn-${r.published ? "ok" : "off"}">${r.published ? "منشور" : "مخفي"}</span>${r.show_home ? ' <span class="badge tn-info">في الواجهة</span>' : ""}</div></div>
       <div class="row-acts"><button class="btn btn-ghost btn-sm" data-up title="أعلى">${ico("up")}</button><button class="btn btn-ghost btn-sm" data-down title="أسفل">${ico("down")}</button>
       <button class="btn btn-ghost btn-sm" data-tog>${r.published ? "إخفاء" : "نشر"}</button><button class="btn btn-ghost btn-sm" data-edit>${ico("edit")}</button>
       ${can("admin") ? `<button class="btn btn-ghost btn-sm" data-del>${ico("trash")}</button>` : ""}</div></div>`).join("")}</div>` : `<div class="empty">${ico("briefcase")}<p>لا توجد مشاريع بعد. اضغط «إضافة مشروع».</p></div>`;
@@ -90,24 +90,28 @@ export async function projects(view, { can }) {
 }
 
 /* ====================== خدمات الصفحة ====================== */
-export async function devservices(view) {
+async function devservices(view) {
   view.innerHTML = `<div class="card"><div class="toolbar"><div class="grow muted">بطاقات «خدماتنا» في صفحة التصميم والتطوير</div><button class="btn btn-y" id="add">${ico("plus")} إضافة خدمة</button></div></div><div class="card"><div id="list"></div></div>`;
   let rows = [];
   const draw = () => { $("#list").innerHTML = rows.length ? `<div class="list">${rows.map((r) => `<div class="item" data-id="${r.id}"><span class="thumb" style="display:grid;place-items:center">${ico(({ globe: "globe", smartphone: "phone", monitor: "box", "code-xml": "code", palette: "palette" })[r.icon] || "grid")}</span>
-    <div class="grow"><b>${esc(r.title)}</b><div class="t-sub">${esc(r.description || "")} · <span class="badge ${r.visible ? "ok" : "off"}">${r.visible ? "ظاهرة" : "مخفية"}</span></div></div>
+    <div class="grow"><b>${esc(r.title)}</b><div class="t-sub">${esc(r.description || "")} · <span class="badge tn-${r.visible ? "ok" : "off"}">${r.visible ? "ظاهرة" : "مخفية"}</span></div></div>
     <div class="row-acts"><button class="btn btn-ghost btn-sm" data-up>${ico("up")}</button><button class="btn btn-ghost btn-sm" data-down>${ico("down")}</button><button class="btn btn-ghost btn-sm" data-edit>${ico("edit")}</button><button class="btn btn-ghost btn-sm" data-del>${ico("trash")}</button></div></div>`).join("")}</div>` : '<div class="empty">لا توجد خدمات</div>'; };
   async function load() { const { data } = await guard(sb.from("dk_dev_services").select("*").order("sort_order")); rows = data; draw(); }
   function form(r = null) {
+    let img = r?.image || "";
     const m = openModal(`<h3>${r ? "تعديل خدمة" : "خدمة جديدة"}</h3><form class="form" novalidate>
       <label>العنوان *<input name="title" maxlength="80" value="${esc(r?.title)}"></label>
       <label>وصف قصير<input name="description" maxlength="200" value="${esc(r?.description)}"></label>
       <div class="grid2"><label>الأيقونة<select name="icon">${Object.entries(ICONS).map(([k, v]) => `<option value="${k}" ${r?.icon === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       <label>الترتيب<input type="number" name="sort_order" value="${r?.sort_order ?? rows.length + 1}"></label></div>
+      <div class="drop"><img id="svi" alt="" ${img ? `src="${esc(mediaUrl(img))}"` : "hidden"} style="width:120px;height:84px;object-fit:cover;border-radius:8px"><div class="meta"><b>صورة البطاقة (اختياري)</b><span class="hint">إن لم تضع صورة تظهر الأيقونة. إذا كانت الصورة تحتوي على العنوان فسيظهر الوصف فقط تحتها.</span><input type="file" id="svf" accept="image/jpeg,image/png,image/webp"><button type="button" class="btn btn-ghost btn-sm" id="svc">إزالة الصورة</button></div></div>
       <label class="chk"><input type="checkbox" name="visible" ${r?.visible !== false ? "checked" : ""}> ظاهرة في الصفحة</label>
       <p class="form-err" role="alert"></p><div class="actions"><button class="btn btn-primary" type="submit">حفظ</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
+    $("#svf", m.el).addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { img = await uploadFile(await compressImage(f, { max: 1200 }), "dev", "image"); const p = $("#svi", m.el); p.src = mediaUrl(img); p.hidden = false; } catch (ex) { toast(ex.message, "err"); } });
+    $("#svc", m.el).addEventListener("click", () => { img = ""; $("#svi", m.el).hidden = true; });
     $("form", m.el).addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target, err = $(".form-err", m.el);
-      const v = { title: f.title.value.trim(), description: f.description.value.trim() || null, icon: f.icon.value, sort_order: parseInt(f.sort_order.value) || 0, visible: f.visible.checked };
+      const v = { image: img || null, title: f.title.value.trim(), description: f.description.value.trim() || null, icon: f.icon.value, sort_order: parseInt(f.sort_order.value) || 0, visible: f.visible.checked };
       if (v.title.length < 2) { err.textContent = "اكتب عنوان الخدمة"; return; }
       try { await guard(r ? sb.from("dk_dev_services").update(v).eq("id", r.id) : sb.from("dk_dev_services").insert(v), "تم الحفظ"); m.close(); load(); } catch (ex) { err.textContent = dbError(ex); }
     });
@@ -138,7 +142,7 @@ export async function requests(view, { can, refreshBell }) {
     $("#sum").textContent = `${nf(rows.length)} طلب · جديد: ${nf(rows.filter((r) => r.status === "new").length)}`;
     $("#list").innerHTML = L.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>المرجع</th><th>العميل</th><th>المشروع</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map((r) => `<tr data-id="${r.id}">
       <td dir="ltr">${esc(r.ref)}</td><td><b>${esc(r.name)}</b><div class="t-sub" dir="ltr">${esc(r.phone)}</div></td><td>${esc(r.project_type)}${r.budget ? `<div class="t-sub">${esc(r.budget)}</div>` : ""}</td>
-      <td>${fmtDateTime(r.created_at)}</td><td><span class="badge ${ST_CLS[r.status]}">${ST[r.status]}</span></td>
+      <td>${fmtDateTime(r.created_at)}</td><td><span class="badge tn-${ST_CLS[r.status]}">${ST[r.status]}</span></td>
       <td class="row-acts"><button class="btn btn-ghost btn-sm" data-open>${ico("eye")} فتح</button><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${esc(waHref(r))}">${ico("phone")} واتساب</a></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">${ico("inbox")}<p>لا توجد طلبات</p></div>`;
   };
   async function load() { const { data } = await guard(sb.from("dk_project_requests").select("*").order("created_at", { ascending: false }).limit(500)); rows = data; draw(); }
@@ -166,7 +170,7 @@ export async function requests(view, { can, refreshBell }) {
 }
 
 /* ====================== محتوى الصفحة (Hero + العناوين) ====================== */
-export async function devpage(view) {
+async function devpage(view) {
   const { data } = await guard(sb.from("dk_site_settings").select("value").eq("key", "devpage").maybeSingle());
   const v = data?.value || {}; let img = v.hero_image || "";
   const F = [["hero_title", "عنوان الـ Hero (السطر الأول)", "التصميم والتطوير"], ["hero_accent", "السطر الأصفر", "نحوّل أفكارك إلى واقع رقمي"], ["hero_text", "نص الـ Hero", "نصمم ونطوّر مواقع وتطبيقات وبرامج وتصاميم احترافية تناسب نشاطك."],
@@ -183,4 +187,11 @@ export async function devpage(view) {
     F.forEach(([k]) => { val[k] = f[k].value.trim(); });
     try { await guard(sb.from("dk_site_settings").upsert({ key: "devpage", value: val, updated_by: state.user.id }, { onConflict: "key" }), "تم حفظ محتوى الصفحة"); } catch { /* */ }
   });
+}
+
+/* صفحة واحدة: نصوص الصفحة + بطاقات الخدمات */
+export async function devsettings(view, ctx) {
+  view.innerHTML = '<div id="dsA"></div><h2 class="sec-h">بطاقات الخدمات</h2><div id="dsB"></div>';
+  await devpage($("#dsA", view), ctx);
+  await devservices($("#dsB", view), ctx);
 }

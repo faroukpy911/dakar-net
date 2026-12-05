@@ -40,7 +40,7 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .thumb{width:64px;height:44px;border-radius:8px;object-fit:cover;background:var(--inp);border:1px solid var(--line);display:block}
 .t-title{font-weight:700;max-width:340px}.t-sub{font-size:12px;color:var(--mut)}.row-acts{display:flex;gap:6px;flex-wrap:wrap}.row-acts .btn{min-width:34px;padding:0 8px}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap}
-.b-published{background:#0f5a35;color:#8dffb8}.b-draft{background:#394263;color:#cdd7ff}.b-scheduled{background:#10407a;color:#9bd0ff}.b-expired{background:#6a1a1a;color:#ffb0a8}.b-paused{background:#6a4b0a;color:#ffd98a}.b-archived{background:#3a3a4a;color:#bbb}.b-slider{background:#5b3d00;color:var(--y)}
+.tn-ok{background:#0f5a35;color:#8dffb8}.tn-warn{background:#6b4a00;color:#ffd780}.tn-bad{background:#5a1420;color:#ff9aa8}.tn-info{background:#10407a;color:#9bd0ff}.tn-off{background:#2f3552;color:#aab4d8}.tn-gold{background:#5b3d00;color:var(--y)}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.empty{text-align:center;padding:36px 10px;color:var(--mut)}.skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line),transparent,var(--line));background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
 /* modal */
 .modal-wrap{position:fixed;inset:0;background:rgba(0,5,30,.7);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px;z-index:80;overflow-y:auto}.modal{width:min(460px,100%);background:var(--navy2);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(0,0,30,.6);max-height:94vh;overflow-y:auto;animation:fade .25s}.modal.wide{width:min(860px,100%)}.modal h3{margin:0 0 10px;font-size:20px}.modal .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
@@ -70,7 +70,14 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 .pprice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);background:var(--inp)}
 .pprice .now{font-size:22px;font-weight:800;color:#8dffb8}.pprice .old{text-decoration:line-through;color:var(--mut)}.pprice .pct{background:#c8102e;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px}
 .specrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
-.b-avail{background:#0f5a35;color:#8dffb8}.b-limited{background:#6b4a00;color:#ffd780}.b-out_of_stock{background:#5a1420;color:#ff9aa8}.b-unavailable{background:#394263;color:#cdd7ff}.b-hidden{background:#2a2f45;color:#9aa3c7}.b-archived{background:#2a2f45;color:#9aa3c7}
+
 @media(max-width:520px){.specrow{grid-template-columns:1fr 1fr auto}}
-/* صفحة التصميم والتطوير — شارات الحالة */
-.badge.ok{background:#0f5a35;color:#8dffb8}.badge.off{background:#3a3a4a;color:#bbb}.badge.info{background:#10407a;color:#9bd0ff}.badge.warn{background:#6a4b0a;color:#ffd98a}.badge.bad{background:#6a1a1a;color:#ffb0a8}
+
+/* نافذة: زر الإغلاق X */
+.modal{position:relative}.modal-x{position:absolute;top:12px;inset-inline-start:12px;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;z-index:2}.modal-x:hover{background:rgba(255,80,80,.2);border-color:#ff8a80}.modal-x .ico{width:18px;height:18px}.modal h3:first-of-type{padding-inline-start:44px}
+/* اختيار الملفات */
+.file-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.filepick{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.filepick .hint{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.nav-g{margin:12px 6px 2px;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--y);opacity:.85}
+.sec-h{margin:22px 4px 10px;font-size:20px;font-weight:800}
+.welcome h2{margin:0 0 4px;font-size:22px}.welcome{margin-bottom:4px}
