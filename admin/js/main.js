@@ -6,6 +6,7 @@ const PAGES = {
   ads: { g: "المحتوى", t: "الإعلانات", s: "إضافة وتعديل ونشر الإعلانات", i: "megaphone", min: "editor", mod: "./ads.js", arg: "ad" },
   competitions: { g: "المحتوى", t: "المسابقات", s: "مسابقات التوظيف والتسجيلات", i: "trophy", min: "editor", mod: "./ads.js", arg: "competition" },
   slider: { g: "المحتوى", t: "شريط الإعلانات", s: "الإعلانات المعروضة أعلى صفحة التسجيلات", i: "layers", min: "editor", mod: "./manage.js", fn: "slider" },
+  orders: { g: "المتجر", t: "الطلبات", s: "طلبات الزبائن: تأكيد وشحن وإلغاء", i: "inbox", min: "editor", mod: "./orders.js" },
   store: { g: "المتجر", t: "المنتجات", s: "المنتجات والأسعار والمخزون والصور", i: "cart", min: "editor", mod: "./store.js", fn: "products" },
   storecats: { g: "المتجر", t: "التصنيفات", s: "تصنيفات المتجر", i: "tag", min: "admin", mod: "./store.js", fn: "categories" },
   devprojects: { g: "التصميم والتطوير", t: "المشاريع", s: "معرض أعمالنا: إضافة ونشر وإخفاء", i: "briefcase", min: "editor", mod: "./dev.js", fn: "projects" },
@@ -134,7 +135,7 @@ function mountApp() {
     window.addEventListener("offline", () => setConn(false));
     window.addEventListener("online", () => setConn(true));
   }
-  refreshBell();
+  refreshBell(); setInterval(() => { if (!document.hidden) refreshBell(); }, 60000);
   route();
 }
 const closeSide = () => { $("#side").classList.remove("open"); $("#scrim").classList.remove("open"); };

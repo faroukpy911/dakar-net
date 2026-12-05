@@ -49,17 +49,18 @@ function periodTabs(cur) {
 /* ---------------- الرئيسية (مبسّطة: أرقام أساسية + اختصارات + أحدث الإعلانات) ---------------- */
 export default async function dashboard(view, { can } = {}) {
   killCharts(); chartTheme();
-  const [counts, stats, ads, reqs] = await Promise.all([
+  const [counts, stats, ads, reqs, ords] = await Promise.all([
     guard(sb.rpc("dk_dashboard_counts")),
     guard(sb.rpc("dk_stats", { p_days: 30 })),
     guard(sb.from("dk_ads_effective").select("id,title,image,effective_status,publish_at,kind").order("created_at", { ascending: false }).limit(5)),
     sb.from("dk_project_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+    sb.from("dk_orders").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
-  const c = counts.data, s = stats.data, newReqs = reqs.count || 0;
+  const c = counts.data, s = stats.data, newReqs = reqs.count || 0, newOrds = ords.count || 0;
   const card = (cls, icon, val, label, href) => `<a class="stat ${cls}" href="${href}">${ico(icon)}<div><b>${nf(val)}</b><small>${label}</small></div></a>`;
   const ROLE = { super_admin: "المدير العام", admin: "مدير", editor: "محرر" };
   const quick = [["s-purple", "megaphone", "إضافة إعلان", "#ads?new", "editor"], ["s-blue", "trophy", "إضافة مسابقة", "#competitions?new", "editor"],
-    ["s-green", "cart", "المنتجات", "#store", "editor"], ["s-gold", "briefcase", "إضافة مشروع", "#devprojects", "editor"],
+    ["s-green", "cart", `الطلبات${newOrds ? ` (${nf(newOrds)} جديد)` : ""}`, "#orders", "editor"], ["s-green", "box", "المنتجات", "#store", "editor"], ["s-gold", "briefcase", "إضافة مشروع", "#devprojects", "editor"],
     ["s-teal", "inbox", `طلبات العملاء${newReqs ? ` (${nf(newReqs)} جديد)` : ""}`, "#devrequests", "editor"]].filter((q) => !can || can(q[4]));
   view.innerHTML = `
     <div class="welcome"><h2>مرحباً ${esc(state.admin?.display_name || "")} 👋</h2><p class="muted">دورك: ${ROLE[state.admin?.role] || ""} — اختر ما تريد فعله من الاختصارات أو من القائمة الجانبية.</p></div>
@@ -67,6 +68,7 @@ export default async function dashboard(view, { can } = {}) {
       ${card("s-blue", "users", s.today_sessions, "زوار اليوم", "#stats")}
       ${card("s-green", "eye", s.total_views, "مشاهدات الصفحات", "#stats")}
       ${card("s-gold", "megaphone", c.active, "إعلانات منشورة", "#ads")}
+      ${card(newOrds ? "s-red" : "s-slate", "cart", newOrds, "طلبات متجر جديدة", "#orders")}
       ${card(newReqs ? "s-red" : "s-slate", "inbox", newReqs, "طلبات مشاريع جديدة", "#devrequests")}
     </div>
     <div class="card"><h2><span>${ico("plus")} اختصارات سريعة</span></h2><div class="quick">${quick.map(([cl, ic, t, h]) => `<a class="${cl}" href="${h}">${ico(ic)}${t}</a>`).join("")}</div></div>

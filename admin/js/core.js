@@ -131,7 +131,7 @@ export const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeo
 
 export const STATUS_LABEL = { draft: "مسودة", scheduled: "مجدول", published: "منشور", expired: "منتهي", paused: "موقوف", archived: "مؤرشف" };
 /* لون الشارة لكل حالة — موحّد في كل اللوحة: ok أخضر • warn برتقالي • bad أحمر • info أزرق • off رمادي */
-const TONES = { published: "ok", available: "ok", done: "ok", scheduled: "info", review: "info", contacted: "info", new: "warn", limited: "warn", paused: "warn",
+const TONES = { published: "ok", available: "ok", done: "ok", completed: "ok", confirmed: "info", shipped: "info", cancelled: "bad", scheduled: "info", review: "info", contacted: "info", new: "warn", limited: "warn", paused: "warn",
   expired: "bad", out_of_stock: "bad", rejected: "bad", unavailable: "off", draft: "off", hidden: "off", archived: "off" };
 export const tone = (k) => TONES[k] || "off";
 export const badge = (label, t = "off") => `<span class="badge tn-${t}">${esc(label)}</span>`;
